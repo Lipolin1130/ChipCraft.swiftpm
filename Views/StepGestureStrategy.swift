@@ -257,16 +257,24 @@ private struct MoldingGestureStrategy: StepGestureStrategy {
 private struct FinalTestGestureStrategy: StepGestureStrategy {
     func apply(to content: AnyView, in waferRect: CGRect, viewModel vm: ProcessTutorialViewModel) -> AnyView {
         AnyView(
-            content
-                .gesture(
-                    DragGesture(minimumDistance: 12)
-                        .onChanged { value in
-                            if abs(value.translation.width) + abs(value.translation.height) > 24 {
-                                vm.finalTestShakeDetected()
-                            }
-                        }
+            content.overlay {
+                GeometryReader { proxy in
+                    MultiTouchCaptureView { points in
+                        let rect = CGRect(origin: .zero, size: proxy.size)
+                        let normalized = points.map { vm.normalizedPoint($0, in: rect) }
+                        vm.finalTestTouchesChanged(points: normalized)
+                    }
+                    .background(Color.clear)
+                    .allowsHitTesting(true)
+                }
+                .clipShape(Circle())
+                .contentShape(Circle())
+                .allowsHitTesting(true)
+            }
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 0)
                         .onEnded { _ in
-                            vm.finalTestShakeEnded()
+                            vm.finalTestTouchesChanged(points: [])
                         }
                 )
         )

@@ -59,6 +59,13 @@ struct BondWire: Identifiable {
     let to: CGPoint
 }
 
+struct FinalTestTarget: Identifiable {
+    let id = UUID()
+    let point: CGPoint
+    var holdProgress: Double
+    var completed: Bool
+}
+
 extension Array where Element == IonHit {
     func count(within window: TimeInterval, from now: Date) -> Int {
         filter { now.timeIntervalSince($0.time) <= window }.count

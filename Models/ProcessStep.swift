@@ -38,31 +38,31 @@ enum ProcessStep: Int, CaseIterable, Hashable {
     var description: String {
         switch self {
         case .wetClean:
-            return "Removes particles, organic contaminants, and metallic impurities from the wafer surface."
+            return "Utilizes ultrapure water and specific chemical agents (such as hydrogen peroxide and ammonia) to remove dust particles, organic residues, and trace metals."
         case .deposition:
-            return "Grows or deposits a thin film of material, such as insulating or conductive layers, onto the wafer surface."
+            return "Employs Physical Vapor Deposition (PVD) or Chemical Vapor Deposition (CVD) to grow or deposit an ultra-thin layer of conductive, semiconducting, or insulating material onto the wafer."
         case .lithography:
-            return "Uses a light source to transfer circuit patterns from a photomask onto the photoresist layer of the wafer."
+            return "Projects the designed mask circuitry onto a photoresist-coated wafer using light with an extremely short wavelength (such as EUV at 13.5nm)."
         case .etching:
-            return "Removes thin film materials not protected by photoresist to carve out circuit traces."
+            return "Categorized into dry etching (using plasma) and wet etching (using chemical solutions) to precisely remove areas not protected by the photoresist."
         case .ionImplantation:
-            return "Injects specific dopant ions into the silicon lattice to precisely adjust its electrical conductivity."
+            return "Ionizes dopant atoms (such as boron or phosphorus) and accelerates them using a high-voltage electric field, shooting them into the silicon lattice like bullets."
         case .diffusion:
-            return "Uses high-temperature environments (approx. 800°C to 1200°C) to distribute impurities uniformly and repair lattice damage."
+            return "Occurs within high-temperature furnace tubes ranging from 800°C to 1200°C, allowing implanted ions to move to their correct positions and bond with silicon atoms."
         case .cmp:
-            return "Utilizes slurry and a polishing head to grind the wafer surface to extreme flatness."
+            return "Utilizes the chemical reaction of slurry combined with the mechanical friction of a polishing head to grind uneven surfaces flat."
         case .cpTest:
-            return "Tests the electrical properties of each individual die on the wafer before dicing."
+            return "Uses a probe card to contact the pads on each die to verify electrical functionality while still in wafer form."
         case .dicing:
-            return "Separates the wafer into individual dies along the scribe lines."
+            return "The wafer is mounted on dicing tape and separated into individual dies using a high-speed diamond saw or a laser."
         case .dieAttach:
-            return "Precisely mounts the known good dies onto a leadframe or substrate."
+            return "Each known good die is picked and placed onto a leadframe or substrate using an epoxy or eutectic bonding material."
         case .wireBond:
-            return "Uses gold, aluminum, or copper wires to connect the bond pads on the chip to the package leads."
+            return "Fine metal wires (gold, aluminum, or copper) are welded between the chip's bond pads and the package leads using ultrasonic energy and heat."
         case .molding:
-            return "Encapsulates the chip in an epoxy resin protective layer and prints product information on the surface."
+            return "The assembly is encapsulated in an epoxy molding compound (EMC), followed by laser marking of product information."
         case .finalTest:
-            return "Verifies the functionality, electrical performance, and reliability of the finished product."
+            return "Long-press 3 random wire-bond endpoints for 5 seconds each to complete final verification."
         }
     }
 
@@ -80,7 +80,7 @@ enum ProcessStep: Int, CaseIterable, Hashable {
         case .dieAttach: return "Drag"
         case .wireBond: return "Tap Pads"
         case .molding: return "Tap"
-        case .finalTest: return "Shake"
+        case .finalTest: return "Long Press 3 Points"
         }
     }
 }

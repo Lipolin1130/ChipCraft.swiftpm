@@ -17,9 +17,8 @@ final class ProcessTutorialViewModel: ObservableObject {
     private let diffusionIncreasePerTick: Double = TutorialTiming.diffusionProgressIncreasePerSecond * TutorialTiming.tickInterval
     private let diffusionDecreasePerTick: Double = TutorialTiming.diffusionProgressDecreasePerSecond * TutorialTiming.tickInterval
     private let lithographyRequiredPressDuration: TimeInterval = TutorialTiming.lithographyPressDuration
-    private let finalTestPressureIncreasePerTick: Double = TutorialTiming.finalTestPressureIncreasePerSecond * TutorialTiming.tickInterval
-    private let finalTestPressureDecreasePerTick: Double = TutorialTiming.finalTestPressureDecreasePerSecond * TutorialTiming.tickInterval
-    private let finalTestPassThreshold: Double = 1.0
+    private let finalTestTargetHoldRequired: TimeInterval = TutorialTiming.finalTestPerPointHoldDuration
+    private let finalTestTargetHitRadius: CGFloat = 0.1
     private let dicingLineHitTolerance: CGFloat = 0.05
     private let dicingEdgeCoverageThreshold: CGFloat = 0.75
     private let dicingMaxFailedAttempts = 4
@@ -106,10 +105,13 @@ final class ProcessTutorialViewModel: ObservableObject {
     @Published var finalTestShaking = false
     @Published var finalTestPressure: Double = 0
     @Published var finalTestQualified = false
+    @Published var finalTestTargets: [FinalTestTarget] = []
+    @Published var finalTestOverallProgress: Double = 0
 
     private var lithographyPressStart: Date?
     private var dicingStrokeActive = false
     private var autoAdvanceTask: Task<Void, Never>?
+    private var finalTestActiveIndices: Set<Int> = []
 
     let dustPoints: [CGPoint] = [
         CGPoint(x: 0.22, y: 0.28), CGPoint(x: 0.44, y: 0.19), CGPoint(x: 0.64, y: 0.25),
@@ -222,16 +224,23 @@ final class ProcessTutorialViewModel: ObservableObject {
 
     func handleFinalTestTick() {
         guard currentStep == .finalTest else { return }
-        guard !finalTestQualified else {
-            finalTestPressure = finalTestPassThreshold
-            return
+        guard !finalTestQualified else { return }
+        guard !finalTestActiveIndices.isEmpty else { return }
+
+        for index in finalTestActiveIndices where finalTestTargets.indices.contains(index) {
+            guard !finalTestTargets[index].completed else { continue }
+            finalTestTargets[index].holdProgress = min(
+                1.0,
+                finalTestTargets[index].holdProgress + (TutorialTiming.tickInterval / finalTestTargetHoldRequired)
+            )
+            if finalTestTargets[index].holdProgress >= 1.0 {
+                finalTestTargets[index].holdProgress = 1.0
+                finalTestTargets[index].completed = true
+            }
         }
-        if finalTestShaking {
-            finalTestPressure = min(finalTestPassThreshold, finalTestPressure + finalTestPressureIncreasePerTick)
-        } else {
-            finalTestPressure = max(0, finalTestPressure - finalTestPressureDecreasePerTick)
-        }
-        if finalTestPressure >= finalTestPassThreshold {
+
+        updateFinalTestOverallProgress()
+        if finalTestOverallProgress >= 1.0 {
             finalTestQualified = true
             markStepCompleted(.finalTest)
         }
@@ -257,14 +266,26 @@ final class ProcessTutorialViewModel: ObservableObject {
         lithographyPatternOpacity = 0.82 * progress
     }
 
-    func finalTestShakeDetected() {
+    func finalTestTouchesChanged(points: [CGPoint]) {
         guard currentStep == .finalTest else { return }
-        finalTestShaking = true
-    }
 
-    func finalTestShakeEnded() {
-        guard currentStep == .finalTest else { return }
-        finalTestShaking = false
+        let newActive: Set<Int> = Set(
+            points.compactMap { nearestIncompleteFinalTestTargetIndex(to: $0) }
+        )
+
+        let endedTouches = finalTestActiveIndices.subtracting(newActive)
+        for index in endedTouches where finalTestTargets.indices.contains(index) {
+            if !finalTestTargets[index].completed {
+                // Must hold continuously; releasing before completion resets that target.
+                finalTestTargets[index].holdProgress = 0
+            }
+        }
+
+        finalTestActiveIndices = newActive
+        if points.isEmpty {
+            finalTestActiveIndices.removeAll()
+        }
+        updateFinalTestOverallProgress()
     }
 
     func wetCleanLongPressChanged() {
@@ -549,6 +570,70 @@ final class ProcessTutorialViewModel: ObservableObject {
         stepInteractionEnabled = true
     }
 
+    func restartTutorial() {
+        autoAdvanceTask?.cancel()
+        autoAdvanceTask = nil
+
+        phase = .wafer
+        currentStep = .wetClean
+        currentRound = 1
+        completedSteps.removeAll()
+        tutorialCompleted = false
+
+        resetWetCleanState(preparePoints: true)
+        depositionProgress = 0
+        resetLithographyState(clearPatternOpacity: true)
+        finalCircuitVisible = false
+        circuitTracesWhite = []
+        circuitNodesWhite = []
+        circuitCellsWhite = []
+        circuitTracesBlack = []
+        circuitNodesBlack = []
+        circuitCellsBlack = []
+        regenerateCircuitPattern(for: 1)
+
+        etchPoints = []
+        etchRemovedCells = []
+        implantHits = []
+        ionTargets = []
+        ionMissTaps = []
+        diffusionAmount = 0
+        edgeHeat = 0
+        currentTemperature = 0
+        diffusionProgress = 0
+        scrubDistance = 0
+        polishingHead = CGPoint(x: 0.5, y: 0.5)
+        polishingAngle = 0
+        cmpCoatingVisible = false
+
+        cpProbePoints = []
+        cpProbeContact = nil
+        cpResultText = nil
+        cpResultPass = nil
+        cpWaveProgress = 0
+        prepareDicingState()
+        bondDiePosition = dicingPieceStoragePointNormalized
+        bondDiePlaced = false
+        bondPads = []
+        bondWires = []
+        wireBondIntroProgress = 1
+
+        moldingApplied = false
+        chipCustomName = ""
+        showChipNamePrompt = false
+        packagingFilmVisible = false
+        moldingTextAnimationCompleted = false
+
+        finalTestShaking = false
+        finalTestPressure = 0
+        finalTestQualified = false
+        finalTestTargets = []
+        finalTestOverallProgress = 0
+        finalTestActiveIndices.removeAll()
+
+        prepareStepIntroIfNeeded()
+    }
+
     func moldingTextAnimationDidFinish() {
         guard currentStep == .molding else { return }
         guard moldingApplied else { return }
@@ -607,9 +692,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             showChipNamePrompt = false
             moldingTextAnimationCompleted = false
         case .finalTest:
-            finalTestShaking = false
-            finalTestPressure = 0
-            finalTestQualified = false
+            prepareFinalTestState()
         }
         prepareStepIntroIfNeeded()
     }
@@ -636,9 +719,10 @@ final class ProcessTutorialViewModel: ObservableObject {
 
     private func scheduleAutoAdvanceIfNeeded(for step: ProcessStep) {
         autoAdvanceTask?.cancel()
+        let delay = step == .finalTest ? TutorialTiming.finalTestAutoAdvanceDelay : TutorialTiming.autoAdvanceDelay
         autoAdvanceTask = Task { [weak self] in
             guard let self else { return }
-            try? await Task.sleep(for: .milliseconds(Int(TutorialTiming.autoAdvanceDelay * 1000)))
+            try? await Task.sleep(for: .milliseconds(Int(delay * 1000)))
             guard !Task.isCancelled else { return }
             guard self.currentStep == step else { return }
             guard self.completedSteps.contains(step) else { return }
@@ -763,9 +847,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             showChipNamePrompt = false
             moldingTextAnimationCompleted = false
         case .finalTest:
-            finalTestShaking = false
-            finalTestPressure = 0
-            finalTestQualified = false
+            prepareFinalTestState()
         default:
             break
         }
@@ -864,6 +946,67 @@ final class ProcessTutorialViewModel: ObservableObject {
         cpProbePoints = points
         cpProbeContact = nil
         cpResultPass = nil
+    }
+
+    private func prepareFinalTestState() {
+        finalTestShaking = false
+        finalTestPressure = 0
+        finalTestQualified = false
+        finalTestOverallProgress = 0
+        finalTestActiveIndices.removeAll()
+
+        let cardinalPoints = finalTestCardinalPadPoints()
+        let selected = Array(cardinalPoints.shuffled().prefix(min(3, cardinalPoints.count)))
+        finalTestTargets = selected.map { FinalTestTarget(point: $0, holdProgress: 0, completed: false) }
+    }
+
+    private func finalTestCardinalPadPoints() -> [CGPoint] {
+        // Prefer one representative point from each side (top/right/bottom/left).
+        guard !bondPads.isEmpty else {
+            return [
+                CGPoint(x: 0.5, y: 0.34), // top
+                CGPoint(x: 0.66, y: 0.5), // right
+                CGPoint(x: 0.5, y: 0.66), // bottom
+                CGPoint(x: 0.34, y: 0.5) // left
+            ]
+        }
+
+        let sortedByY = bondPads.sorted { $0.point.y < $1.point.y }
+        let sortedByX = bondPads.sorted { $0.point.x < $1.point.x }
+
+        guard
+            let top = sortedByY.first?.point,
+            let bottom = sortedByY.last?.point,
+            let left = sortedByX.first?.point,
+            let right = sortedByX.last?.point
+        else {
+            return [
+                CGPoint(x: 0.5, y: 0.34),
+                CGPoint(x: 0.66, y: 0.5),
+                CGPoint(x: 0.5, y: 0.66),
+                CGPoint(x: 0.34, y: 0.5)
+            ]
+        }
+
+        return [top, right, bottom, left]
+    }
+
+    private func nearestIncompleteFinalTestTargetIndex(to point: CGPoint) -> Int? {
+        finalTestTargets.enumerated()
+            .filter { !$0.element.completed }
+            .min(by: { distance($0.element.point, point) < distance($1.element.point, point) })
+            .flatMap { idx, target in
+                distance(target.point, point) <= finalTestTargetHitRadius ? idx : nil
+            }
+    }
+
+    private func updateFinalTestOverallProgress() {
+        guard !finalTestTargets.isEmpty else {
+            finalTestOverallProgress = 0
+            return
+        }
+        let sum = finalTestTargets.reduce(0.0) { $0 + min(max($1.holdProgress, 0), 1) }
+        finalTestOverallProgress = min(1.0, sum / Double(finalTestTargets.count))
     }
 
     private func nearestUntestedCPIndex(to point: CGPoint) -> Int? {

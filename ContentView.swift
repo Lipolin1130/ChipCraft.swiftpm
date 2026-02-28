@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     private let diffusionTicker = Timer.publish(every: TutorialTiming.tickInterval, on: .main, in: .common).autoconnect()
+    private let endingVStackSpacing: CGFloat = 50
 
     @StateObject private var viewModel = ProcessTutorialViewModel()
     @State private var hintAnimate = false
@@ -16,30 +17,43 @@ struct ContentView: View {
                 panelHeatOverlay
 
                 VStack(spacing: 18) {
-                    topStatus
-                    WaferStageView(
-                        viewModel: viewModel,
-                        size: min(geo.size.width * 0.86, geo.size.height * 0.56)
-                    )
-                    .padding(.top, 36)
-                    .overlay(alignment: .bottomTrailing) {
-                        gestureHintBox
-                            .overlay(alignment: .top) {
-                                Text(gestureHintText)
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.blue.opacity(0.92))
-                                    .multilineTextAlignment(.center)
-                                    .lineLimit(2)
-                                    .minimumScaleFactor(0.78)
-                                    .frame(width: 78)
-                                    .offset(y: 54)
+                    if viewModel.tutorialCompleted {
+                        EndingScreenView(
+                            viewModel: viewModel,
+                            containerSize: geo.size,
+                            spacing: endingVStackSpacing
+                        ) {
+                            withAnimation(.easeInOut(duration: 0.35)) {
+                                viewModel.restartTutorial()
                             }
-                            .offset(x: 10, y: 10)
+                        }
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    } else {
+                        topStatus
+                        WaferStageView(
+                            viewModel: viewModel,
+                            size: min(geo.size.width * 0.86, geo.size.height * 0.56)
+                        )
+                        .padding(.top, 36)
+                        .overlay(alignment: .bottomTrailing) {
+                            gestureHintBox
+                                .overlay(alignment: .top) {
+                                    Text(gestureHintText)
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.blue.opacity(0.92))
+                                        .multilineTextAlignment(.center)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.78)
+                                        .frame(width: 78)
+                                        .offset(y: 54)
+                                }
+                                .offset(x: 10, y: 10)
+                        }
+                        .padding(.bottom, 20)
+                        instructionCard
+                        Spacer(minLength: 0)
+                        progressFooter
                     }
-                    .padding(.bottom, 20)
-                    instructionCard
-                    Spacer(minLength: 0)
-                    progressFooter
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
@@ -53,24 +67,14 @@ struct ContentView: View {
             }
             .animation(.easeInOut(duration: 0.3), value: viewModel.currentStep)
             .animation(.easeInOut(duration: 0.3), value: viewModel.completedSteps.count)
+            .animation(.easeInOut(duration: 0.5), value: viewModel.tutorialCompleted)
             .overlay {
-                ShakeDetectorView {
-                    guard viewModel.currentStep == .finalTest else { return }
-                    viewModel.finalTestShakeDetected()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + TutorialTiming.finalTestShakePulseDuration) {
-                        viewModel.finalTestShakeEnded()
-                    }
-                }
-                .frame(width: 1, height: 1)
-                .allowsHitTesting(false)
-            }
-            .overlay {
-                if viewModel.showChipNamePrompt {
+                if viewModel.showChipNamePrompt && !viewModel.tutorialCompleted {
                     chipNamePromptOverlay
                 }
             }
             .overlay {
-                if viewModel.showStepIntroCard {
+                if viewModel.showStepIntroCard && !viewModel.tutorialCompleted {
                     stepIntroOverlay
                 }
             }
@@ -162,21 +166,85 @@ struct ContentView: View {
     private var progressFooter: some View {
         let done = Double(viewModel.completedProgressCount)
         let total = Double(viewModel.totalProgressCount)
+        let waferSteps = 7.0
+        let packagingSteps = 6.0
 
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("目前進度")
-                    .font(.footnote.weight(.semibold))
+        let round1Progress: Double = {
+            if viewModel.phase == .wafer && viewModel.currentRound == 1 {
+                return min(1, Double(viewModel.completedSteps.count) / waferSteps)
+            }
+            return 1
+        }()
+
+        let round2Progress: Double = {
+            if viewModel.phase == .wafer {
+                if viewModel.currentRound == 1 { return 0 }
+                return min(1, Double(viewModel.completedSteps.count) / waferSteps)
+            }
+            return 1
+        }()
+
+        let packagingProgress: Double = {
+            guard viewModel.phase == .packaging else { return 0 }
+            return min(1, Double(viewModel.completedSteps.count) / packagingSteps)
+        }()
+
+        let stageProgresses: [(title: String, value: Double)] = [
+            ("Manufacturing", round1Progress),
+            ("Manufacturing", round2Progress),
+            ("Packaging", packagingProgress)
+        ]
+        let activeStageIndex: Int = {
+            if viewModel.phase == .packaging { return 2 }
+            return viewModel.currentRound <= 1 ? 0 : 1
+        }()
+        let activeStage = stageProgresses[activeStageIndex]
+        let activeDone = activeStage.value >= 0.999
+        let activeTone: Color = activeDone ? .green : .blue
+
+        return VStack(alignment: .leading, spacing: 10) {
+
+            HStack(spacing: 7) {
+                ForEach(0..<stageProgresses.count, id: \.self) { idx in
+                    let isDone = stageProgresses[idx].value >= 0.999
+                    let isCurrent = idx == activeStageIndex
+                    let dotTone: Color = isDone ? .green : (isCurrent ? .blue : .gray.opacity(0.45))
+                    Circle()
+                        .fill(dotTone)
+                        .frame(width: isCurrent ? 8 : 6, height: isCurrent ? 8 : 6)
+                }
+                
                 Spacer()
+                
                 Text("\(Int(done)) / \(Int(total))")
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
-            ProgressView(value: done, total: total)
-                .tint(.blue)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(activeTone)
+                    .frame(width: 8, height: 8)
+                Text(activeStage.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 96, alignment: .leading)
+                ProgressView(value: activeStage.value, total: 1.0)
+                    .tint(activeTone)
+            }
+            .id(activeStageIndex)
+            .transition(
+                .asymmetric(
+                    insertion: .move(edge: .bottom).combined(with: .opacity),
+                    removal: .move(edge: .top).combined(with: .opacity)
+                )
+            )
         }
         .padding(12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .animation(.easeInOut(duration: 0.28), value: viewModel.completedProgressCount)
+        .animation(.easeInOut(duration: 0.35), value: activeStageIndex)
     }
 
     private var gestureHintBox: some View {
@@ -219,7 +287,7 @@ struct ContentView: View {
         case .molding:
             return "Tap"
         case .finalTest:
-            return "Shake"
+            return "Hold"
         }
     }
 
@@ -294,10 +362,10 @@ struct ContentView: View {
             }
         case .finalTest:
             ZStack {
-                Image(systemName: "iphone.radiowaves.left.and.right")
+                Image(systemName: "hand.tap.fill")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(.blue)
-                    .rotationEffect(.degrees(hintAnimate ? 12 : -12))
+                    .scaleEffect(hintAnimate ? 1.2 : 0.82)
             }
         }
     }
@@ -305,13 +373,14 @@ struct ContentView: View {
     private var statusSubtitle: String {
         switch viewModel.phase {
         case .wafer:
-            return "第 \(viewModel.currentRound) 輪 · 步驟 \(viewModel.currentStepOrderInPhase) / \(viewModel.phaseStepCount)"
+            return "Cycle \(viewModel.currentRound) · Step \(viewModel.currentStepOrderInPhase) of \(viewModel.phaseStepCount)"
         case .packaging:
-            if viewModel.tutorialCompleted {
-                return "封裝與測試完成"
+                if viewModel.tutorialCompleted {
+                    return "Packaging & Testing Completed"
+                }
+            
+                return "Packaging Phase · Step \(viewModel.currentStepOrderInPhase) of \(viewModel.phaseStepCount)"
             }
-            return "封裝階段 · 步驟 \(viewModel.currentStepOrderInPhase) / \(viewModel.phaseStepCount)"
-        }
     }
 
     private var chipNamePromptOverlay: some View {
@@ -323,26 +392,26 @@ struct ContentView: View {
                 }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("幫這顆晶片取一個名字吧")
+                Text("Give this chip a name")
                     .font(.headline)
-                TextField("輸入名稱", text: $chipNameDraft)
+                TextField("Enter Chip Model", text: $chipNameDraft)
                     .onChange(of: chipNameDraft) { newValue in
-                        let limited = String(newValue.prefix(ProcessTutorialViewModel.chipNameMaxLength))
+                        let uppercased = newValue.uppercased()
+                        let limited = String(uppercased.prefix(ProcessTutorialViewModel.chipNameMaxLength))
                         if limited != newValue {
                             chipNameDraft = limited
                         }
                     }
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
 
                 HStack {
                     Spacer()
-                    Button("略過") {
-                        viewModel.dismissChipNamePrompt()
-                    }
-                    .buttonStyle(.bordered)
-                    Button("確認") {
+                    Button("Confirm") {
                         viewModel.submitChipName(chipNameDraft)
                     }
                     .buttonStyle(.borderedProminent)
+                    .bold()
                 }
             }
             .padding(14)
@@ -464,3 +533,105 @@ struct ContentView: View {
         }
     }
 }
+
+struct EndingScreenView: View {
+    @ObservedObject var viewModel: ProcessTutorialViewModel
+    let containerSize: CGSize
+    let spacing: CGFloat
+    let onBack: () -> Void
+    
+    var body: some View {
+        let titleSize = UIFont.preferredFont(forTextStyle: .largeTitle).pointSize
+        let titleHeight = UIFont.preferredFont(forTextStyle: .largeTitle).lineHeight + 12
+        let buttonHeight: CGFloat = 56
+        let verticalPadding: CGFloat = 28
+        let minimumWaferSize: CGFloat = 120
+
+        // Keep layout stable: clamp spacing first, then size wafer from remaining height.
+        let maxSpacing = max(
+            0,
+            (containerSize.height - titleHeight - buttonHeight - minimumWaferSize - (verticalPadding * 2)) / 2
+        )
+        let effectiveSpacing = min(spacing, maxSpacing)
+        let waferHeightBudget = max(
+            minimumWaferSize,
+            containerSize.height - titleHeight - buttonHeight - (verticalPadding * 2) - (effectiveSpacing * 2)
+        )
+        let endingWaferSize = min(containerSize.width * 0.9, waferHeightBudget)
+
+        VStack(spacing: 0) {
+            Text("Congratulations")
+                .font(.custom("Orbitron", size: titleSize))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.25), radius: 4)
+
+            Spacer().frame(height: effectiveSpacing)
+
+            WaferStageView(
+                viewModel: viewModel,
+                size: endingWaferSize
+            )
+            .allowsHitTesting(false)
+
+            Spacer().frame(height: effectiveSpacing)
+
+            Button("Back to Home") {
+                onBack()
+            }
+            .bold()
+            .buttonStyle(.borderedProminent)
+            .font(.custom("Orbitron", size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
+        }
+        .padding(.vertical, verticalPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+#if DEBUG
+struct EndingScreenViewPreview: PreviewProvider {
+    static var previews: some View {
+        EndingScreenPreviewHost()
+            .previewDisplayName("Ending Screen Preview")
+    }
+}
+
+private struct EndingScreenPreviewHost: View {
+    // Adjust this value to tune ending page VStack spacing.
+    private let previewSpacing: CGFloat = 100
+    @StateObject private var vm = ProcessTutorialViewModel()
+    @State private var configured = false
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                LinearGradient(
+                    colors: [Color(red: 0.9, green: 0.95, blue: 0.98), Color(red: 0.76, green: 0.85, blue: 0.92)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+
+                EndingScreenView(
+                    viewModel: vm,
+                    containerSize: geo.size,
+                    spacing: previewSpacing,
+                    onBack: {}
+                )
+            }
+            .task {
+                guard !configured else { return }
+                configured = true
+                vm.phase = .packaging
+                vm.currentStep = .finalTest
+                vm.tutorialCompleted = true
+                vm.moldingApplied = true
+                vm.moldingTextAnimationCompleted = true
+                vm.chipCustomName = "CHIPCRAFT26"
+                vm.cmpCoatingVisible = true
+                vm.finalTestQualified = true
+                vm.finalTestOverallProgress = 1
+            }
+        }
+    }
+}
+#endif

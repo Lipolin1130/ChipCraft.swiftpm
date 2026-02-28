@@ -355,7 +355,7 @@ struct WaferStageView: View {
         let uvColor = Color(red: 59.0 / 255.0, green: 32.0 / 255.0, blue: 141.0 / 255.0)
         return ZStack {
             if viewModel.currentStep == .lithography && viewModel.lithographyLightVisible {
-                Text("UV Light")
+                Text("EUV Light")
                     .font(.caption.bold())
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
@@ -380,17 +380,21 @@ struct WaferStageView: View {
     private var thermometerView: some View {
         let inRange = (900...1200).contains(viewModel.currentTemperature)
         let tone: Color = inRange ? .green : .red
+        let fahrenheit = Int((Double(viewModel.currentTemperature) * 9.0 / 5.0).rounded() + 32.0)
+        let minF = Int((900.0 * 9.0 / 5.0).rounded() + 32.0)
+        let maxF = Int((1200.0 * 9.0 / 5.0).rounded() + 32.0)
 
         return VStack(alignment: .leading, spacing: 6) {
-            Text("溫度計")
+            Image(systemName: "thermometer.medium")
                 .font(.caption.weight(.semibold))
-            Text("\(viewModel.currentTemperature)\u{00B0}C")
+                .foregroundStyle(tone)
+            Text("\(fahrenheit)\u{00B0}F")
                 .font(.system(.title3, design: .monospaced).weight(.bold))
                 .foregroundStyle(tone)
-            Text("範圍 900~1200°C")
+            Text("Range: \(minF)~\(maxF)\u{00B0}F")
                 .font(.caption2)
                 .foregroundStyle(tone.opacity(0.9))
-            Text("進度 \(Int(viewModel.diffusionProgress * 100))%")
+            Text("Progress: \(Int(viewModel.diffusionProgress * 100))%")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             ProgressView(value: viewModel.diffusionProgress, total: 1)
@@ -749,25 +753,46 @@ struct WaferStageView: View {
     private var finalTestLayer: some View {
         ZStack {
             moldingLayer
-            VStack(spacing: 6) {
-                Text("壓力測試")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
-                ProgressView(value: viewModel.finalTestPressure, total: 1)
-                    .tint(.red)
-                    .frame(width: 120)
-                Text("\(Int(viewModel.finalTestPressure * 100))%")
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.85))
-                if viewModel.finalTestQualified {
-                    Text("合格")
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(.green)
+            if !viewModel.tutorialCompleted && !viewModel.finalTestQualified {
+                ForEach(viewModel.finalTestTargets) { target in
+                    let x = target.point.x * size
+                    let y = target.point.y * size
+                    ZStack {
+                        Circle()
+                            .stroke(target.completed ? Color.green.opacity(0.95) : Color.orange.opacity(0.95), lineWidth: 2.2)
+                            .frame(width: 22, height: 22)
+                        Circle()
+                            .trim(from: 0, to: target.holdProgress)
+                            .stroke(
+                                target.completed ? Color.green : Color.orange,
+                                style: StrokeStyle(lineWidth: 3, lineCap: .round)
+                            )
+                            .rotationEffect(.degrees(-90))
+                            .frame(width: 28, height: 28)
+                    }
+                    .position(x: x, y: y)
                 }
+            } else if !viewModel.tutorialCompleted {
+                Text("PASS")
+                    .font(.custom("Orbitron", size: size * 0.14))
+                    .fontWeight(.black)
+                    .foregroundStyle(Color.green.opacity(0.95))
+                    .shadow(color: Color.green.opacity(0.45), radius: 10)
             }
-            .padding(10)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .offset(y: -size * 0.38)
+
+            if !viewModel.tutorialCompleted {
+                HStack(spacing: 6) {
+                    ProgressView(value: viewModel.finalTestOverallProgress, total: 1)
+                        .tint(viewModel.finalTestQualified ? .green : .orange)
+                        .frame(width: 120)
+                    Text("\(Int(viewModel.finalTestOverallProgress * 100))%")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(viewModel.finalTestQualified ? .green : .orange)
+                }
+                .padding(10)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .offset(y: -size * 0.55)
+            }
         }
     }
 
