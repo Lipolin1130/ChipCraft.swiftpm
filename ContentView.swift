@@ -24,8 +24,19 @@ struct ContentView: View {
                     .padding(.top, 36)
                     .overlay(alignment: .bottomTrailing) {
                         gestureHintBox
+                            .overlay(alignment: .top) {
+                                Text(gestureHintText)
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.blue.opacity(0.92))
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.78)
+                                    .frame(width: 78)
+                                    .offset(y: 54)
+                            }
                             .offset(x: 10, y: 10)
                     }
+                    .padding(.bottom, 20)
                     instructionCard
                     controlRow
                     Spacer(minLength: 0)
@@ -136,24 +147,24 @@ struct ContentView: View {
 
     private var controlRow: some View {
         HStack(spacing: 12) {
-            Button("重置此步驟") {
-                viewModel.resetCurrentStep()
-            }
-            .buttonStyle(.bordered)
-
-            Button("跳過此步驟") {
-                viewModel.skipCurrentStepForTesting()
-            }
-            .buttonStyle(.bordered)
-            .tint(.orange)
-
-            if viewModel.phase == .wafer {
-                Button("跳到封裝階段") {
-                    viewModel.jumpToPackagingForTesting()
-                }
-                .buttonStyle(.bordered)
-                .tint(.purple)
-            }
+//            Button("重置此步驟") {
+//                viewModel.resetCurrentStep()
+//            }
+//            .buttonStyle(.bordered)
+//
+//            Button("跳過此步驟") {
+//                viewModel.skipCurrentStepForTesting()
+//            }
+//            .buttonStyle(.bordered)
+//            .tint(.orange)
+//
+//            if viewModel.phase == .wafer {
+//                Button("跳到封裝階段") {
+//                    viewModel.jumpToPackagingForTesting()
+//                }
+//                .buttonStyle(.bordered)
+//                .tint(.purple)
+//            }
 
             Button(viewModel.nextButtonTitle) {
                 viewModel.goToNextStep()
@@ -194,6 +205,37 @@ struct ContentView: View {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .stroke(Color.blue.opacity(0.35), lineWidth: 1)
         )
+    }
+
+    private var gestureHintText: String {
+        switch viewModel.currentStep {
+        case .wetClean:
+            return "Hold"
+        case .deposition:
+            return "Swipe Up"
+        case .lithography:
+            return "Hold"
+        case .etching:
+            return "Drag"
+        case .ionImplantation:
+            return "Tap"
+        case .diffusion:
+            return "Pinch Out"
+        case .cmp:
+            return "Scrub"
+        case .cpTest:
+            return "Tap"
+        case .dicing:
+            return "Draw"
+        case .dieAttach:
+            return "Drag"
+        case .wireBond:
+            return "Tap"
+        case .molding:
+            return "Tap"
+        case .finalTest:
+            return "Shake"
+        }
     }
 
     @ViewBuilder

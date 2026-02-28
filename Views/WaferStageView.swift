@@ -377,7 +377,7 @@ struct WaferStageView: View {
     }
 
     private var thermometerView: some View {
-        let inRange = (900...1100).contains(viewModel.currentTemperature)
+        let inRange = (900...1200).contains(viewModel.currentTemperature)
         let tone: Color = inRange ? .green : .red
 
         return VStack(alignment: .leading, spacing: 6) {
@@ -386,7 +386,7 @@ struct WaferStageView: View {
             Text("\(viewModel.currentTemperature)\u{00B0}C")
                 .font(.system(.title3, design: .monospaced).weight(.bold))
                 .foregroundStyle(tone)
-            Text("範圍 900~1100°C")
+            Text("範圍 900~1200°C")
                 .font(.caption2)
                 .foregroundStyle(tone.opacity(0.9))
             Text("進度 \(Int(viewModel.diffusionProgress * 100))%")
@@ -457,12 +457,6 @@ struct WaferStageView: View {
                     .fill(Color.gray.opacity(0.8))
                     .frame(width: 3, height: 74)
                     .position(x: contact.x * size, y: (contact.y * size) - 32)
-                    .overlay(alignment: .bottom) {
-                        Circle()
-                            .fill(Color.gray)
-                            .frame(width: 9, height: 9)
-                            .offset(y: 4)
-                    }
             }
 
             if let result = viewModel.cpResultText {

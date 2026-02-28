@@ -13,7 +13,7 @@ final class ProcessTutorialViewModel: ObservableObject {
     private let etchRemovalRadius: CGFloat = 0.12
     private let ionTargetHitRadius: CGFloat = 0.055
     private let ionMissLifetime: TimeInterval = TutorialTiming.ionMissLifetime
-    private let diffusionTargetRange = 900...1100
+    private let diffusionTargetRange = 900...1200
     private let diffusionIncreasePerTick: Double = TutorialTiming.diffusionProgressIncreasePerSecond * TutorialTiming.tickInterval
     private let diffusionDecreasePerTick: Double = TutorialTiming.diffusionProgressDecreasePerSecond * TutorialTiming.tickInterval
     private let lithographyRequiredPressDuration: TimeInterval = TutorialTiming.lithographyPressDuration
@@ -159,7 +159,7 @@ final class ProcessTutorialViewModel: ObservableObject {
         if phase == .wafer && currentStep == .cmp && currentRound == totalRounds {
             return "進入封裝"
         }
-        return "下一步"
+        return "Next Step"
     }
 
     func markStepCompleted(_ step: ProcessStep) {
