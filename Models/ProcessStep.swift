@@ -91,7 +91,7 @@ enum TutorialPhase: Hashable {
 
     var title: String {
         switch self {
-        case .wafer: return "IC Manufacturing"
+        case .wafer: return "Manufacturing"
         case .packaging: return "Packaging & Testing"
         }
     }

@@ -39,6 +39,8 @@ final class ProcessTutorialViewModel: ObservableObject {
     @Published var tutorialCompleted = false
     @Published var showStepIntroCard = false
     @Published var stepInteractionEnabled = true
+    @Published var stepIntroTitleOverride: String?
+    @Published var stepIntroBodyOverride: String?
 
     @Published var sprayActive = false
     @Published var dustOpacity = 1.0
@@ -568,6 +570,8 @@ final class ProcessTutorialViewModel: ObservableObject {
     func acknowledgeCurrentStepIntro() {
         showStepIntroCard = false
         stepInteractionEnabled = true
+        stepIntroTitleOverride = nil
+        stepIntroBodyOverride = nil
     }
 
     func restartTutorial() {
@@ -630,6 +634,8 @@ final class ProcessTutorialViewModel: ObservableObject {
         finalTestTargets = []
         finalTestOverallProgress = 0
         finalTestActiveIndices.removeAll()
+        stepIntroTitleOverride = nil
+        stepIntroBodyOverride = nil
 
         prepareStepIntroIfNeeded()
     }
@@ -731,6 +737,17 @@ final class ProcessTutorialViewModel: ObservableObject {
     }
 
     private func prepareStepIntroIfNeeded() {
+        let isRoundTwoEntry = phase == .wafer && currentRound == 2 && currentStep == .wetClean
+        if isRoundTwoEntry {
+            stepIntroTitleOverride = "Scale vs. Simulation"
+            stepIntroBodyOverride = "\"In a real semiconductor fab, achieving peak performance requires hundreds or even thousands of processing cycles, much like constructing a nanometer-scale skyscraper. In our simulation, we have condensed this immense engineering feat into two core rounds.\""
+            showStepIntroCard = true
+            stepInteractionEnabled = false
+            return
+        }
+
+        stepIntroTitleOverride = nil
+        stepIntroBodyOverride = nil
         let shouldShow = !(phase == .wafer && currentRound >= 2)
         showStepIntroCard = shouldShow
         stepInteractionEnabled = !shouldShow

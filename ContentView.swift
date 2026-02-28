@@ -9,6 +9,9 @@ struct ContentView: View {
     @State private var dicingHintEdge = 0
     @State private var dicingHintEdgeProgress: CGFloat = 0
     @State private var chipNameDraft = ""
+    @State private var showHome = true
+    @State private var showBlueprintPage = false
+    @State private var stageIntro: StageIntro?
 
     var body: some View {
         GeometryReader { geo in
@@ -16,49 +19,86 @@ struct ContentView: View {
                 cleanRoomBackground
                 panelHeatOverlay
 
-                VStack(spacing: 18) {
-                    if viewModel.tutorialCompleted {
-                        EndingScreenView(
-                            viewModel: viewModel,
-                            containerSize: geo.size,
-                            spacing: endingVStackSpacing
-                        ) {
-                            withAnimation(.easeInOut(duration: 0.35)) {
-                                viewModel.restartTutorial()
-                            }
+                if showHome {
+                    HomeStartView {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            viewModel.restartTutorial()
+                            showHome = false
+                            showBlueprintPage = true
+                            stageIntro = nil
                         }
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-                    } else {
-                        topStatus
-                        WaferStageView(
-                            viewModel: viewModel,
-                            size: min(geo.size.width * 0.86, geo.size.height * 0.56)
-                        )
-                        .padding(.top, 36)
-                        .overlay(alignment: .bottomTrailing) {
-                            gestureHintBox
-                                .overlay(alignment: .top) {
-                                    Text(gestureHintText)
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(.blue.opacity(0.92))
-                                        .multilineTextAlignment(.center)
-                                        .lineLimit(2)
-                                        .minimumScaleFactor(0.78)
-                                        .frame(width: 78)
-                                        .offset(y: 54)
-                                }
-                                .offset(x: 10, y: 10)
-                        }
-                        .padding(.bottom, 20)
-                        instructionCard
-                        Spacer(minLength: 0)
-                        progressFooter
                     }
+                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                } else if showBlueprintPage {
+                    BlueprintIntroCardView {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            showBlueprintPage = false
+                            stageIntro = .manufacturing
+                        }
+                    }
+                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                } else if let stageIntro {
+                    StageIntroCardView(stage: stageIntro) {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            self.stageIntro = nil
+                        }
+                    }
+                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                } else {
+                    VStack(spacing: 18) {
+                        if viewModel.tutorialCompleted {
+                            EndingScreenView(
+                                viewModel: viewModel,
+                                containerSize: geo.size,
+                                spacing: endingVStackSpacing
+                            ) {
+                                withAnimation(.easeInOut(duration: 0.35)) {
+                                    viewModel.restartTutorial()
+                                    showHome = true
+                                    showBlueprintPage = false
+                                }
+                            }
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                        } else {
+                            topStatus
+                            WaferStageView(
+                                viewModel: viewModel,
+                                size: min(geo.size.width * 0.86, geo.size.height * 0.56)
+                            )
+                            .padding(.top, 36)
+                            .overlay(alignment: .bottomTrailing) {
+                                gestureHintBox
+                                    .overlay(alignment: .top) {
+                                        Text(gestureHintText)
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(.blue.opacity(0.92))
+                                            .multilineTextAlignment(.center)
+                                            .lineLimit(2)
+                                            .minimumScaleFactor(0.78)
+                                            .frame(width: 78)
+                                            .offset(y: 54)
+                                    }
+                                    .offset(x: 10, y: 10)
+                            }
+                            .padding(.bottom, 20)
+                            instructionCard
+                            Spacer(minLength: 0)
+                            progressFooter
+                        }
+                    }
+                    .transition(.opacity)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 16)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
             }
             .onReceive(diffusionTicker) { _ in
+                guard !showHome && !showBlueprintPage && stageIntro == nil else { return }
                 viewModel.handleDiffusionTick()
                 viewModel.handleWetCleanTick()
                 viewModel.handleIonTick()
@@ -68,13 +108,16 @@ struct ContentView: View {
             .animation(.easeInOut(duration: 0.3), value: viewModel.currentStep)
             .animation(.easeInOut(duration: 0.3), value: viewModel.completedSteps.count)
             .animation(.easeInOut(duration: 0.5), value: viewModel.tutorialCompleted)
+            .animation(.easeInOut(duration: 0.35), value: showHome)
+            .animation(.easeInOut(duration: 0.35), value: showBlueprintPage)
+            .animation(.easeInOut(duration: 0.35), value: stageIntro)
             .overlay {
-                if viewModel.showChipNamePrompt && !viewModel.tutorialCompleted {
+                if viewModel.showChipNamePrompt && !viewModel.tutorialCompleted && !showHome && !showBlueprintPage && stageIntro == nil {
                     chipNamePromptOverlay
                 }
             }
             .overlay {
-                if viewModel.showStepIntroCard && !viewModel.tutorialCompleted {
+                if viewModel.showStepIntroCard && !viewModel.tutorialCompleted && !showHome && !showBlueprintPage && stageIntro == nil {
                     stepIntroOverlay
                 }
             }
@@ -89,6 +132,12 @@ struct ContentView: View {
             .onChange(of: viewModel.showChipNamePrompt) { shown in
                 if shown {
                     chipNameDraft = viewModel.chipCustomName
+                }
+            }
+            .onChange(of: viewModel.phase) { phase in
+                guard !showHome, !showBlueprintPage, !viewModel.tutorialCompleted else { return }
+                if phase == .packaging {
+                    stageIntro = .packaging
                 }
             }
         }
@@ -427,15 +476,17 @@ struct ContentView: View {
                 .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 10) {
-                Text(viewModel.currentStep.title)
+                Text(viewModel.stepIntroTitleOverride ?? viewModel.currentStep.title)
                     .font(.headline)
                     .foregroundStyle(.white)
-                Text(viewModel.currentStep.description)
+                Text(viewModel.stepIntroBodyOverride ?? viewModel.currentStep.description)
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.92))
-                Text("Gesture: \(viewModel.currentStep.gestureHint)")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.indigo)
+                if viewModel.stepIntroTitleOverride == nil {
+                    Text("Gesture: \(viewModel.currentStep.gestureHint)")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.indigo)
+                }
 
                 HStack {
                     Spacer()
@@ -533,105 +584,3 @@ struct ContentView: View {
         }
     }
 }
-
-struct EndingScreenView: View {
-    @ObservedObject var viewModel: ProcessTutorialViewModel
-    let containerSize: CGSize
-    let spacing: CGFloat
-    let onBack: () -> Void
-    
-    var body: some View {
-        let titleSize = UIFont.preferredFont(forTextStyle: .largeTitle).pointSize
-        let titleHeight = UIFont.preferredFont(forTextStyle: .largeTitle).lineHeight + 12
-        let buttonHeight: CGFloat = 56
-        let verticalPadding: CGFloat = 28
-        let minimumWaferSize: CGFloat = 120
-
-        // Keep layout stable: clamp spacing first, then size wafer from remaining height.
-        let maxSpacing = max(
-            0,
-            (containerSize.height - titleHeight - buttonHeight - minimumWaferSize - (verticalPadding * 2)) / 2
-        )
-        let effectiveSpacing = min(spacing, maxSpacing)
-        let waferHeightBudget = max(
-            minimumWaferSize,
-            containerSize.height - titleHeight - buttonHeight - (verticalPadding * 2) - (effectiveSpacing * 2)
-        )
-        let endingWaferSize = min(containerSize.width * 0.9, waferHeightBudget)
-
-        VStack(spacing: 0) {
-            Text("Congratulations")
-                .font(.custom("Orbitron", size: titleSize))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.25), radius: 4)
-
-            Spacer().frame(height: effectiveSpacing)
-
-            WaferStageView(
-                viewModel: viewModel,
-                size: endingWaferSize
-            )
-            .allowsHitTesting(false)
-
-            Spacer().frame(height: effectiveSpacing)
-
-            Button("Back to Home") {
-                onBack()
-            }
-            .bold()
-            .buttonStyle(.borderedProminent)
-            .font(.custom("Orbitron", size: UIFont.preferredFont(forTextStyle: .title2).pointSize))
-        }
-        .padding(.vertical, verticalPadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-#if DEBUG
-struct EndingScreenViewPreview: PreviewProvider {
-    static var previews: some View {
-        EndingScreenPreviewHost()
-            .previewDisplayName("Ending Screen Preview")
-    }
-}
-
-private struct EndingScreenPreviewHost: View {
-    // Adjust this value to tune ending page VStack spacing.
-    private let previewSpacing: CGFloat = 100
-    @StateObject private var vm = ProcessTutorialViewModel()
-    @State private var configured = false
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                LinearGradient(
-                    colors: [Color(red: 0.9, green: 0.95, blue: 0.98), Color(red: 0.76, green: 0.85, blue: 0.92)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
-
-                EndingScreenView(
-                    viewModel: vm,
-                    containerSize: geo.size,
-                    spacing: previewSpacing,
-                    onBack: {}
-                )
-            }
-            .task {
-                guard !configured else { return }
-                configured = true
-                vm.phase = .packaging
-                vm.currentStep = .finalTest
-                vm.tutorialCompleted = true
-                vm.moldingApplied = true
-                vm.moldingTextAnimationCompleted = true
-                vm.chipCustomName = "CHIPCRAFT26"
-                vm.cmpCoatingVisible = true
-                vm.finalTestQualified = true
-                vm.finalTestOverallProgress = 1
-            }
-        }
-    }
-}
-#endif
