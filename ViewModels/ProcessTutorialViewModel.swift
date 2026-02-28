@@ -4,6 +4,8 @@ import SwiftUI
 
 @MainActor
 final class ProcessTutorialViewModel: ObservableObject {
+    static let chipNameMaxLength = 11
+
     private let waferSteps: [ProcessStep] = [.wetClean, .deposition, .lithography, .etching, .ionImplantation, .diffusion, .cmp]
     private let packagingSteps: [ProcessStep] = [.cpTest, .dicing, .dieAttach, .wireBond, .molding, .finalTest]
     private let cleanDwellRequired: TimeInterval = TutorialTiming.wetCleanPointDwellDuration
@@ -97,6 +99,7 @@ final class ProcessTutorialViewModel: ObservableObject {
     @Published var chipCustomName = ""
     @Published var showChipNamePrompt = false
     @Published var packagingFilmVisible = false
+    @Published var moldingTextAnimationCompleted = false
 
     @Published var finalTestShaking = false
     @Published var finalTestPressure: Double = 0
@@ -544,16 +547,28 @@ final class ProcessTutorialViewModel: ObservableObject {
         moldingApplied = true
         packagingFilmVisible = true
         showChipNamePrompt = true
-        markStepCompleted(.molding)
     }
 
     func submitChipName(_ rawName: String) {
-        chipCustomName = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let limited = String(trimmed.prefix(Self.chipNameMaxLength))
+        guard !limited.isEmpty else { return }
+        chipCustomName = limited
+        moldingTextAnimationCompleted = false
         showChipNamePrompt = false
     }
 
     func dismissChipNamePrompt() {
         showChipNamePrompt = false
+    }
+
+    func moldingTextAnimationDidFinish() {
+        guard currentStep == .molding else { return }
+        guard moldingApplied else { return }
+        guard !chipCustomName.isEmpty else { return }
+        guard !moldingTextAnimationCompleted else { return }
+        moldingTextAnimationCompleted = true
+        markStepCompleted(.molding)
     }
 
     func normalizedPoint(_ point: CGPoint, in rect: CGRect) -> CGPoint {
@@ -603,6 +618,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             moldingApplied = false
             chipCustomName = ""
             showChipNamePrompt = false
+            moldingTextAnimationCompleted = false
         case .finalTest:
             finalTestShaking = false
             finalTestPressure = 0
@@ -730,6 +746,7 @@ final class ProcessTutorialViewModel: ObservableObject {
         case .molding:
             moldingApplied = false
             showChipNamePrompt = false
+            moldingTextAnimationCompleted = false
         case .finalTest:
             finalTestShaking = false
             finalTestPressure = 0

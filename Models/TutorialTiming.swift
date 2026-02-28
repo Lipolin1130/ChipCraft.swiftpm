@@ -22,4 +22,14 @@ enum TutorialTiming {
     static let finalTestPressureIncreasePerSecond: Double = 0.40
     static let finalTestPressureDecreasePerSecond: Double = 0.15
     static let finalTestShakePulseDuration: TimeInterval = 0.28
+
+    // Part 2 Step 4: Molding text typewriter timings
+    static let moldingTitleDelay: TimeInterval = 0.35
+    static let moldingTitleCharInterval: TimeInterval = 0.13
+    static let moldingEditionDelay: TimeInterval = 2.7
+    static let moldingEditionCharInterval: TimeInterval = 0.22
+    static let moldingNameDelay: TimeInterval = 3.5
+    static let moldingNameCharInterval: TimeInterval = 0.16
+    static let moldingDateDelay: TimeInterval = 5.5
+    static let moldingDateCharInterval: TimeInterval = 0.14
 }

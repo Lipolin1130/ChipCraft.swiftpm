@@ -3,6 +3,12 @@ import SwiftUI
 struct WaferStageView: View {
     @ObservedObject var viewModel: ProcessTutorialViewModel
     let size: CGFloat
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_TW")
+        formatter.dateFormat = "yyyy.MM.dd"
+        return formatter
+    }()
     private var etchProgress: CGFloat {
         min(CGFloat(viewModel.etchPoints.count) / 70.0, 1.0)
     }
@@ -636,6 +642,7 @@ struct WaferStageView: View {
         let zoom = 0.95 + (1.35 * CGFloat(viewModel.wireBondIntroProgress))
         let moldingWidth = size * cutout.width * zoom
         let moldingHeight = size * cutout.height * zoom
+        let shouldAnimateChipText = viewModel.currentStep == .molding && !viewModel.moldingTextAnimationCompleted
         return ZStack {
             wireBondLayer
             if viewModel.moldingApplied {
@@ -644,30 +651,59 @@ struct WaferStageView: View {
                     .frame(width: moldingWidth, height: moldingHeight)
                     .overlay(
                         ZStack {
-                            // Left-top: event label
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Swift Student Challenge")
-                                    .font(.system(size: size * 0.022, weight: .semibold))
-                                Text("26")
-                                    .font(.system(size: size * 0.025, weight: .bold))
-                            }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                            .padding(.top, 8)
-                            .padding(.leading, 8)
+                            if !viewModel.chipCustomName.isEmpty {
+                                // Left-top: event label
+                                VStack(alignment: .leading, spacing: 2) {
+                                    chipMarkingText(
+                                        "Swift Student Challenge",
+                                        size: size * 0.022,
+                                        weight: .semibold,
+                                        animate: shouldAnimateChipText,
+                                        delay: TutorialTiming.moldingTitleDelay,
+                                        charInterval: TutorialTiming.moldingTitleCharInterval
+                                    )
+                                    chipMarkingText(
+                                        "26",
+                                        size: size * 0.025,
+                                        weight: .bold,
+                                        animate: shouldAnimateChipText,
+                                        delay: TutorialTiming.moldingEditionDelay,
+                                        charInterval: TutorialTiming.moldingEditionCharInterval
+                                    )
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                                .padding(.top, 8)
+                                .padding(.leading, 8)
 
-                            // Center: chip custom name
-                            Text(viewModel.chipCustomName.isEmpty ? "HELLO WORLD" : viewModel.chipCustomName)
-                                .font(.system(size: size * 0.033, weight: .bold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                                .textCase(.uppercase)
+                                // Center: chip custom name
+                                chipMarkingText(
+                                    viewModel.chipCustomName,
+                                    size: size * 0.04,
+                                    weight: .bold,
+                                    animate: shouldAnimateChipText,
+                                    delay: TutorialTiming.moldingNameDelay,
+                                    charInterval: TutorialTiming.moldingNameCharInterval,
+                                    uppercase: true,
+                                    lineLimit: 1,
+                                    minimumScaleFactor: 0.6
+                                )
 
-                            // Right-bottom: date
-                            Text(currentDateText)
-                                .font(.system(size: size * 0.02, weight: .medium, design: .monospaced))
+                                // Right-bottom: date
+                                chipMarkingText(
+                                    currentDateText,
+                                    size: size * 0.02,
+                                    weight: .medium,
+                                    animate: shouldAnimateChipText,
+                                    delay: TutorialTiming.moldingDateDelay,
+                                    charInterval: TutorialTiming.moldingDateCharInterval,
+                                    onFinished: {
+                                        viewModel.moldingTextAnimationDidFinish()
+                                    }
+                                )
                                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                                 .padding(.trailing, 8)
                                 .padding(.bottom, 7)
+                            }
                         }
                         .foregroundStyle(Color.white.opacity(0.92))
                     )
@@ -677,11 +713,42 @@ struct WaferStageView: View {
         }
     }
 
+    @ViewBuilder
+    private func chipMarkingText(
+        _ text: String,
+        size: CGFloat,
+        weight: Font.Weight,
+        animate: Bool,
+        delay: TimeInterval,
+        charInterval: TimeInterval,
+        uppercase: Bool = false,
+        lineLimit: Int? = nil,
+        minimumScaleFactor: CGFloat? = nil,
+        onFinished: (() -> Void)? = nil
+    ) -> some View {
+        if animate {
+            TypewriterText(
+                text,
+                delay: delay,
+                charInterval: charInterval,
+                font: .custom("Orbitron", size: size),
+                weight: weight,
+                uppercase: uppercase,
+                lineLimit: lineLimit,
+                minimumScaleFactor: minimumScaleFactor,
+                onFinished: onFinished
+            )
+        } else {
+            Text(uppercase ? text.uppercased() : text)
+                .font(.custom("Orbitron", size: size))
+                .fontWeight(weight)
+                .lineLimit(lineLimit)
+                .minimumScaleFactor(minimumScaleFactor ?? 1.0)
+        }
+    }
+
     private var currentDateText: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_TW")
-        formatter.dateFormat = "yyyy.MM.dd"
-        return formatter.string(from: Date())
+        Self.dateFormatter.string(from: Date())
     }
 
     private var finalTestLayer: some View {

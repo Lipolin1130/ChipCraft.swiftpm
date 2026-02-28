@@ -299,6 +299,12 @@ struct ContentView: View {
                 Text("幫這顆晶片取一個名字吧")
                     .font(.headline)
                 TextField("輸入名稱", text: $chipNameDraft)
+                    .onChange(of: chipNameDraft) { newValue in
+                        let limited = String(newValue.prefix(ProcessTutorialViewModel.chipNameMaxLength))
+                        if limited != newValue {
+                            chipNameDraft = limited
+                        }
+                    }
 
                 HStack {
                     Spacer()
