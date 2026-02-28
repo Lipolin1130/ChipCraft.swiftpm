@@ -65,6 +65,24 @@ enum ProcessStep: Int, CaseIterable, Hashable {
             return "Verifies the functionality, electrical performance, and reliability of the finished product."
         }
     }
+
+    var gestureHint: String {
+        switch self {
+        case .wetClean: return "Long Press + Move"
+        case .deposition: return "Swipe Up"
+        case .lithography: return "Long Press"
+        case .etching: return "Drag"
+        case .ionImplantation: return "Multiple Taps"
+        case .diffusion: return "Pinch Out"
+        case .cmp: return "Scrub"
+        case .cpTest: return "Tap"
+        case .dicing: return "Draw Line"
+        case .dieAttach: return "Drag"
+        case .wireBond: return "Tap Pads"
+        case .molding: return "Tap"
+        case .finalTest: return "Shake"
+        }
+    }
 }
 
 enum TutorialPhase: Hashable {

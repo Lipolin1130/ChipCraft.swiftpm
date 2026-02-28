@@ -38,7 +38,6 @@ struct ContentView: View {
                     }
                     .padding(.bottom, 20)
                     instructionCard
-                    controlRow
                     Spacer(minLength: 0)
                     progressFooter
                 }
@@ -68,6 +67,11 @@ struct ContentView: View {
             .overlay {
                 if viewModel.showChipNamePrompt {
                     chipNamePromptOverlay
+                }
+            }
+            .overlay {
+                if viewModel.showStepIntroCard {
+                    stepIntroOverlay
                 }
             }
             .task {
@@ -133,45 +137,26 @@ struct ContentView: View {
     }
 
     private var instructionCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(viewModel.currentStep.title)
-                .font(.title3.bold())
-            Text(viewModel.currentStep.description)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        ZStack {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(viewModel.currentStep.title)
+                    .font(.title3.bold())
+                Text(viewModel.currentStep.description)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .id(viewModel.currentStep)
+            .transition(
+                .asymmetric(
+                    insertion: .move(edge: .trailing).combined(with: .opacity),
+                    removal: .move(edge: .leading).combined(with: .opacity)
+                )
+            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    }
-
-    private var controlRow: some View {
-        HStack(spacing: 12) {
-//            Button("重置此步驟") {
-//                viewModel.resetCurrentStep()
-//            }
-//            .buttonStyle(.bordered)
-//
-//            Button("跳過此步驟") {
-//                viewModel.skipCurrentStepForTesting()
-//            }
-//            .buttonStyle(.bordered)
-//            .tint(.orange)
-//
-//            if viewModel.phase == .wafer {
-//                Button("跳到封裝階段") {
-//                    viewModel.jumpToPackagingForTesting()
-//                }
-//                .buttonStyle(.bordered)
-//                .tint(.purple)
-//            }
-
-            Button(viewModel.nextButtonTitle) {
-                viewModel.goToNextStep()
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(!viewModel.completedSteps.contains(viewModel.currentStep))
-        }
+        .animation(.easeInOut(duration: 0.28), value: viewModel.currentStep)
     }
 
     private var progressFooter: some View {
@@ -362,6 +347,39 @@ struct ContentView: View {
             }
             .padding(14)
             .frame(maxWidth: 320)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(.horizontal, 20)
+        }
+    }
+
+    private var stepIntroOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.32)
+                .ignoresSafeArea()
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text(viewModel.currentStep.title)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                Text(viewModel.currentStep.description)
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.92))
+                Text("Gesture: \(viewModel.currentStep.gestureHint)")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.indigo)
+
+                HStack {
+                    Spacer()
+                    Button("Understand") {
+                        viewModel.acknowledgeCurrentStepIntro()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .bold()
+                }
+                .padding(.top, 2)
+            }
+            .padding(14)
+            .frame(maxWidth: 340)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .padding(.horizontal, 20)
         }

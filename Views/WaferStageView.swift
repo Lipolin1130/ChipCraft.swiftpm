@@ -66,6 +66,7 @@ struct WaferStageView: View {
 
         return StepGestureStrategyFactory.make(for: viewModel.currentStep)
             .apply(to: base, in: waferRect, viewModel: viewModel)
+            .allowsHitTesting(viewModel.stepInteractionEnabled)
             .overlay {
                 if shouldShowPackagingFilm {
                     packagingProtectiveFilmLayer

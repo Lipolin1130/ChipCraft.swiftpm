@@ -39,7 +39,8 @@ let package = Package(
             name: "AppModule",
             path: ".",
             resources: [
-                .process("Font")
+                .process("Font"),
+                .process("Audio")
             ]
         )
     ],

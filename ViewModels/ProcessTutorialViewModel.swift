@@ -38,6 +38,8 @@ final class ProcessTutorialViewModel: ObservableObject {
     @Published var currentRound = 1
     @Published var completedSteps: Set<ProcessStep> = []
     @Published var tutorialCompleted = false
+    @Published var showStepIntroCard = false
+    @Published var stepInteractionEnabled = true
 
     @Published var sprayActive = false
     @Published var dustOpacity = 1.0
@@ -107,6 +109,7 @@ final class ProcessTutorialViewModel: ObservableObject {
 
     private var lithographyPressStart: Date?
     private var dicingStrokeActive = false
+    private var autoAdvanceTask: Task<Void, Never>?
 
     let dustPoints: [CGPoint] = [
         CGPoint(x: 0.22, y: 0.28), CGPoint(x: 0.44, y: 0.19), CGPoint(x: 0.64, y: 0.25),
@@ -117,6 +120,7 @@ final class ProcessTutorialViewModel: ObservableObject {
     init() {
         prepareWetCleanPoints()
         regenerateCircuitPattern(for: 1)
+        prepareStepIntroIfNeeded()
     }
 
     var totalProgressCount: Int {
@@ -152,44 +156,22 @@ final class ProcessTutorialViewModel: ObservableObject {
     var dicingPieceStoragePointNormalized: CGPoint { dicingPieceStoragePoint }
     var dieAttachTargetPointNormalized: CGPoint { CGPoint(x: dicingCutoutRect.midX, y: dicingCutoutRect.midY) }
 
-    var nextButtonTitle: String {
-        if phase == .packaging && currentStep == .finalTest {
-            return "完成教學"
-        }
-        if phase == .wafer && currentStep == .cmp && currentRound == totalRounds {
-            return "進入封裝"
-        }
-        return "Next Step"
-    }
-
     func markStepCompleted(_ step: ProcessStep) {
         guard !completedSteps.contains(step) else { return }
         completedSteps.insert(step)
+        SoundPlayer.shared.playRoundComplete()
+        scheduleAutoAdvanceIfNeeded(for: step)
     }
 
     func goToNextStep() {
         guard completedSteps.contains(currentStep) else { return }
+        autoAdvanceTask?.cancel()
+        autoAdvanceTask = nil
         if phase == .wafer {
             advanceWaferPhase()
         } else {
             advancePackagingPhase()
         }
-    }
-
-    func skipCurrentStepForTesting() {
-        guard !tutorialCompleted else { return }
-        markStepCompleted(currentStep)
-        goToNextStep()
-    }
-
-    func jumpToPackagingForTesting() {
-        guard phase == .wafer else { return }
-        currentRound = totalRounds
-        enterPackagingPhase()
-    }
-
-    func resetCurrentStep() {
-        resetStep(currentStep)
     }
 
     func handleDiffusionTick() {
@@ -562,6 +544,11 @@ final class ProcessTutorialViewModel: ObservableObject {
         showChipNamePrompt = false
     }
 
+    func acknowledgeCurrentStepIntro() {
+        showStepIntroCard = false
+        stepInteractionEnabled = true
+    }
+
     func moldingTextAnimationDidFinish() {
         guard currentStep == .molding else { return }
         guard moldingApplied else { return }
@@ -624,6 +611,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             finalTestPressure = 0
             finalTestQualified = false
         }
+        prepareStepIntroIfNeeded()
     }
 
     private func resetForNewRound() {
@@ -644,6 +632,24 @@ final class ProcessTutorialViewModel: ObservableObject {
         polishingHead = CGPoint(x: 0.5, y: 0.5)
         polishingAngle = 0
         // Keep cmpCoatingVisible and finalCircuitVisible to continue into round 2.
+    }
+
+    private func scheduleAutoAdvanceIfNeeded(for step: ProcessStep) {
+        autoAdvanceTask?.cancel()
+        autoAdvanceTask = Task { [weak self] in
+            guard let self else { return }
+            try? await Task.sleep(for: .milliseconds(Int(TutorialTiming.autoAdvanceDelay * 1000)))
+            guard !Task.isCancelled else { return }
+            guard self.currentStep == step else { return }
+            guard self.completedSteps.contains(step) else { return }
+            self.goToNextStep()
+        }
+    }
+
+    private func prepareStepIntroIfNeeded() {
+        let shouldShow = !(phase == .wafer && currentRound >= 2)
+        showStepIntroCard = shouldShow
+        stepInteractionEnabled = !shouldShow
     }
 
     private func generateCleaningPoints() -> [CleaningPoint] {
@@ -676,6 +682,11 @@ final class ProcessTutorialViewModel: ObservableObject {
             resetLithographyState(clearPatternOpacity: false)
         case .ionImplantation:
             ionMissTaps = []
+        case .diffusion:
+            // Ensure thermal visuals never leak into the next step (e.g., CMP auto-advance).
+            diffusionAmount = 0
+            edgeHeat = 0
+            currentTemperature = 0
         case .finalTest:
             finalTestShaking = false
         default:
@@ -696,6 +707,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             }
             currentStep = next
             clearTransientState(afterLeaving: leavingStep)
+            prepareStepIntroIfNeeded()
             return
         }
 
@@ -703,6 +715,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             currentRound += 1
             currentStep = .wetClean
             resetForNewRound()
+            prepareStepIntroIfNeeded()
         } else {
             enterPackagingPhase()
         }
@@ -716,6 +729,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             currentStep = packagingSteps[currentIndex + 1]
             preparePackagingStep(currentStep)
             clearTransientState(afterLeaving: leavingStep)
+            prepareStepIntroIfNeeded()
         } else {
             tutorialCompleted = true
         }
@@ -727,6 +741,7 @@ final class ProcessTutorialViewModel: ObservableObject {
         completedSteps.removeAll()
         packagingFilmVisible = false
         preparePackagingStep(.cpTest)
+        prepareStepIntroIfNeeded()
     }
 
     private func preparePackagingStep(_ step: ProcessStep) {
