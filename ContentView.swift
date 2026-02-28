@@ -1,10 +1,13 @@
 import SwiftUI
 
 struct ContentView: View {
-    private let diffusionTicker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
+    private let diffusionTicker = Timer.publish(every: TutorialTiming.tickInterval, on: .main, in: .common).autoconnect()
 
     @StateObject private var viewModel = ProcessTutorialViewModel()
     @State private var hintAnimate = false
+    @State private var dicingHintEdge = 0
+    @State private var dicingHintEdgeProgress: CGFloat = 0
+    @State private var chipNameDraft = ""
 
     var body: some View {
         GeometryReader { geo in
@@ -36,14 +39,38 @@ struct ContentView: View {
                 viewModel.handleWetCleanTick()
                 viewModel.handleIonTick()
                 viewModel.handleLithographyTick()
+                viewModel.handleFinalTestTick()
             }
             .animation(.easeInOut(duration: 0.3), value: viewModel.currentStep)
             .animation(.easeInOut(duration: 0.3), value: viewModel.completedSteps.count)
+            .overlay {
+                ShakeDetectorView {
+                    guard viewModel.currentStep == .finalTest else { return }
+                    viewModel.finalTestShakeDetected()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + TutorialTiming.finalTestShakePulseDuration) {
+                        viewModel.finalTestShakeEnded()
+                    }
+                }
+                .frame(width: 1, height: 1)
+                .allowsHitTesting(false)
+            }
+            .overlay {
+                if viewModel.showChipNamePrompt {
+                    chipNamePromptOverlay
+                }
+            }
             .task {
                 await runHintLoop()
             }
             .onChange(of: viewModel.currentStep) { _ in
                 hintAnimate = false
+                dicingHintEdge = 0
+                dicingHintEdgeProgress = 0
+            }
+            .onChange(of: viewModel.showChipNamePrompt) { shown in
+                if shown {
+                    chipNameDraft = viewModel.chipCustomName
+                }
             }
         }
     }
@@ -85,9 +112,9 @@ struct ContentView: View {
     private var topStatus: some View {
         HStack {
             VStack(alignment: .leading, spacing: 5) {
-                Text("積體電路製造")
+                Text(viewModel.phase.title)
                     .font(.headline)
-                Text("第 \(viewModel.currentRound) 輪 · 步驟 \(viewModel.currentStep.rawValue) / \(ProcessStep.allCases.count)")
+                Text(statusSubtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -114,9 +141,21 @@ struct ContentView: View {
             }
             .buttonStyle(.bordered)
 
-            Spacer()
+            Button("跳過此步驟") {
+                viewModel.skipCurrentStepForTesting()
+            }
+            .buttonStyle(.bordered)
+            .tint(.orange)
 
-            Button(viewModel.currentStep == .cmp ? "完成製程" : "下一步") {
+            if viewModel.phase == .wafer {
+                Button("跳到封裝階段") {
+                    viewModel.jumpToPackagingForTesting()
+                }
+                .buttonStyle(.bordered)
+                .tint(.purple)
+            }
+
+            Button(viewModel.nextButtonTitle) {
                 viewModel.goToNextStep()
             }
             .buttonStyle(.borderedProminent)
@@ -203,12 +242,101 @@ struct ContentView: View {
                     .foregroundStyle(.blue)
                     .offset(x: hintAnimate ? 10 : -10)
             }
+        case .cpTest, .molding, .wireBond:
+            ZStack {
+                Image(systemName: "hand.tap.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.blue)
+                    .scaleEffect(hintAnimate ? 1.2 : 0.85)
+            }
+        case .dicing:
+            ZStack {
+                dicingHintSquare(edge: dicingHintEdge, edgeProgress: dicingHintEdgeProgress)
+                    .frame(width: 22, height: 22)
+                Image(systemName: "pencil.tip")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.blue)
+                    .offset(dicingHintPencilOffset(edge: dicingHintEdge, progress: dicingHintEdgeProgress))
+            }
+        case .dieAttach:
+            ZStack {
+                Image(systemName: "hand.point.up.left.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.blue)
+                    .offset(x: hintAnimate ? 9 : -9)
+            }
+        case .finalTest:
+            ZStack {
+                Image(systemName: "iphone.radiowaves.left.and.right")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.blue)
+                    .rotationEffect(.degrees(hintAnimate ? 12 : -12))
+            }
+        }
+    }
+
+    private var statusSubtitle: String {
+        switch viewModel.phase {
+        case .wafer:
+            return "第 \(viewModel.currentRound) 輪 · 步驟 \(viewModel.currentStepOrderInPhase) / \(viewModel.phaseStepCount)"
+        case .packaging:
+            if viewModel.tutorialCompleted {
+                return "封裝與測試完成"
+            }
+            return "封裝階段 · 步驟 \(viewModel.currentStepOrderInPhase) / \(viewModel.phaseStepCount)"
+        }
+    }
+
+    private var chipNamePromptOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.35)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    viewModel.dismissChipNamePrompt()
+                }
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("幫這顆晶片取一個名字吧")
+                    .font(.headline)
+                TextField("輸入名稱", text: $chipNameDraft)
+
+                HStack {
+                    Spacer()
+                    Button("略過") {
+                        viewModel.dismissChipNamePrompt()
+                    }
+                    .buttonStyle(.bordered)
+                    Button("確認") {
+                        viewModel.submitChipName(chipNameDraft)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: 320)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(.horizontal, 20)
         }
     }
 
     @MainActor
     private func runHintLoop() async {
         while !Task.isCancelled {
+            if viewModel.currentStep == .dicing {
+                let edgeDurationMs: UInt64 = 650
+                dicingHintEdge = 0
+                dicingHintEdgeProgress = 0
+                for edge in 0..<4 where !Task.isCancelled && viewModel.currentStep == .dicing {
+                    dicingHintEdge = edge
+                    dicingHintEdgeProgress = 0
+                    withAnimation(.linear(duration: Double(edgeDurationMs) / 1000.0)) {
+                        dicingHintEdgeProgress = 1
+                    }
+                    try? await Task.sleep(for: .milliseconds(Int(edgeDurationMs)))
+                }
+                continue
+            }
+
             // Short active pulse.
             withAnimation(.easeInOut(duration: 0.3)) {
                 hintAnimate = true
@@ -220,6 +348,53 @@ struct ContentView: View {
                 hintAnimate = false
             }
             try? await Task.sleep(for: .milliseconds(900))
+        }
+    }
+
+    @ViewBuilder
+    private func dicingHintSquare(edge: Int, edgeProgress: CGFloat) -> some View {
+        ZStack {
+            Path { path in
+                path.move(to: CGPoint(x: 4, y: 4))
+                path.addLine(to: CGPoint(x: 4, y: 18))
+            }
+            .trim(from: 0, to: edge == 0 ? edgeProgress : (edge > 0 ? 1 : 0))
+            .stroke(Color.blue, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+
+            Path { path in
+                path.move(to: CGPoint(x: 4, y: 18))
+                path.addLine(to: CGPoint(x: 18, y: 18))
+            }
+            .trim(from: 0, to: edge == 1 ? edgeProgress : (edge > 1 ? 1 : 0))
+            .stroke(Color.blue, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+
+            Path { path in
+                path.move(to: CGPoint(x: 18, y: 18))
+                path.addLine(to: CGPoint(x: 18, y: 4))
+            }
+            .trim(from: 0, to: edge == 2 ? edgeProgress : (edge > 2 ? 1 : 0))
+            .stroke(Color.blue, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+
+            Path { path in
+                path.move(to: CGPoint(x: 18, y: 4))
+                path.addLine(to: CGPoint(x: 4, y: 4))
+            }
+            .trim(from: 0, to: edge == 3 ? edgeProgress : 0)
+            .stroke(Color.blue, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+    }
+
+    private func dicingHintPencilOffset(edge: Int, progress: CGFloat) -> CGSize {
+        let t = min(max(progress, 0), 1)
+        switch edge {
+        case 0: // left-top -> left-bottom
+            return CGSize(width: -7, height: -7 + (14 * t))
+        case 1: // left-bottom -> right-bottom
+            return CGSize(width: -7 + (14 * t), height: 7)
+        case 2: // right-bottom -> right-top
+            return CGSize(width: 7, height: 7 - (14 * t))
+        default: // right-top -> left-top
+            return CGSize(width: 7 - (14 * t), height: -7)
         }
     }
 }

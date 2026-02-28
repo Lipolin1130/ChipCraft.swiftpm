@@ -9,37 +9,50 @@ struct WaferStageView: View {
 
     var body: some View {
         let waferRect = CGRect(x: 0, y: 0, width: size, height: size)
+        let shouldShowWaferCircle = !(viewModel.phase == .packaging && viewModel.currentStep.rawValue >= ProcessStep.dieAttach.rawValue)
+        let shouldShowPackagingFilm = viewModel.phase == .packaging && viewModel.currentStep.rawValue < ProcessStep.dieAttach.rawValue
 
         let base = AnyView(
             ZStack {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                Color(red: 0.82, green: 0.87, blue: 0.92),
-                                Color(red: 0.58, green: 0.66, blue: 0.75)
-                            ],
-                            center: .center,
-                            startRadius: size * 0.1,
-                            endRadius: size * 0.52
+                if shouldShowWaferCircle {
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    Color(red: 0.82, green: 0.87, blue: 0.92),
+                                    Color(red: 0.58, green: 0.66, blue: 0.75)
+                                ],
+                                center: .center,
+                                startRadius: size * 0.1,
+                                endRadius: size * 0.52
+                            )
                         )
-                    )
-                    .overlay(Circle().stroke(Color.white.opacity(0.7), lineWidth: 2))
-                    .shadow(color: .black.opacity(0.2), radius: 22, x: 0, y: 10)
-                    .frame(width: size, height: size)
+                        .overlay(Circle().stroke(Color.white.opacity(0.7), lineWidth: 2))
+                        .shadow(color: .black.opacity(0.2), radius: 22, x: 0, y: 10)
+                        .frame(width: size, height: size)
+                }
 
-                circuitLayer
-                depositionLayer
-                etchedLayer
-                ionHitsLayer
-                diffusionLayer
-                polishingLayer
-                dustLayer
-                cleanPointsLayer
-                sprayLayer
-                lithographyLightLayer
-                heatEdgeLayer
-                cmpCoatingLayer
+                if viewModel.phase == .wafer {
+                    circuitLayer
+                    depositionLayer
+                    etchedLayer
+                    ionHitsLayer
+                    diffusionLayer
+                    polishingLayer
+                    dustLayer
+                    cleanPointsLayer
+                    sprayLayer
+                    lithographyLightLayer
+                    heatEdgeLayer
+                    cmpCoatingLayer
+                } else {
+                    // In packaging, keep wafer only for CP/Dicing; hide from die-attach onward.
+                    if viewModel.currentStep.rawValue < ProcessStep.dieAttach.rawValue {
+                        circuitLayer
+                        cmpCoatingLayer
+                        waferCutoutLayer
+                    }
+                }
             }
             .frame(width: size, height: size)
             .contentShape(Circle())
@@ -48,12 +61,23 @@ struct WaferStageView: View {
         return StepGestureStrategyFactory.make(for: viewModel.currentStep)
             .apply(to: base, in: waferRect, viewModel: viewModel)
             .overlay {
+                if shouldShowPackagingFilm {
+                    packagingProtectiveFilmLayer
+                }
+            }
+            .overlay {
+                if viewModel.phase == .packaging {
+                    packagingLayer
+                        .allowsHitTesting(false)
+                }
+            }
+            .overlay {
                 lithographyProgressRing
             }
             .overlay(alignment: .topTrailing) {
                 if viewModel.currentStep == .diffusion {
                     thermometerView
-                        .offset(x: size * 0.08, y: -size * 0.08)
+                        .offset(x: -size * 0.04, y: -size * 0.08)
                 }
             }
     }
@@ -80,10 +104,8 @@ struct WaferStageView: View {
             circuitPatternGroup(
                 traces: viewModel.circuitTracesWhite,
                 cells: viewModel.circuitCellsWhite,
-                nodes: viewModel.circuitNodesWhite,
                 traceColor: Color.white.opacity(0.72),
-                cellColor: Color.white.opacity(0.68),
-                nodeColor: Color.white.opacity(0.75)
+                cellColor: Color.white.opacity(0.68)
             )
             .opacity(whiteEnhancedOpacity)
 
@@ -91,21 +113,10 @@ struct WaferStageView: View {
             circuitPatternGroup(
                 traces: viewModel.circuitTracesBlack,
                 cells: viewModel.circuitCellsBlack,
-                nodes: viewModel.circuitNodesBlack,
                 traceColor: Color.black.opacity(0.78),
-                cellColor: Color.black.opacity(0.74),
-                nodeColor: Color.black.opacity(0.82)
+                cellColor: Color.black.opacity(0.74)
             )
             .opacity(blackEnhancedOpacity)
-            /*
-            VStack(spacing: 4) {
-                Text("Swift Student Challenge")
-                    .font(.system(size: size * 0.045, weight: .semibold, design: .monospaced))
-                Text("26")
-                    .font(.system(size: size * 0.11, weight: .bold, design: .rounded))
-            }
-            .frame(width: size, height: size, alignment: .center)
-            */
         }
         .blur(radius: viewModel.currentStep.rawValue >= ProcessStep.etching.rawValue ? 0 : 0.2)
         .shadow(color: Color.white.opacity(viewModel.currentStep.rawValue >= ProcessStep.etching.rawValue ? 0.22 : 0), radius: 2)
@@ -258,13 +269,12 @@ struct WaferStageView: View {
                 Circle()
                     .trim(from: 0, to: max(0, min(viewModel.lithographyHoldProgress, 1)))
                     .stroke(
-                        Color(red: 0.23, green: 0.13, blue: 0.55),
+                        Color(red: 0.23, green: 0.13, blue: 0.55).opacity(0.45),
                         style: StrokeStyle(lineWidth: 5, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
                     .frame(width: size + 16, height: size + 16)
             }
-            .animation(.linear(duration: 0.08), value: viewModel.lithographyHoldProgress)
             .allowsHitTesting(false)
         }
     }
@@ -344,7 +354,7 @@ struct WaferStageView: View {
                     .padding(.vertical, 5)
                     .background(uvColor.opacity(0.78), in: Capsule())
                     .foregroundStyle(.white)
-                    .offset(y: -size * 0.56)
+                    .offset(y: -size * 0.6)
             }
             Circle()
                 .fill(uvColor.opacity(viewModel.lithographyPressing ? 0.42 : viewModel.lithographyGlow * 0.2))
@@ -389,13 +399,331 @@ struct WaferStageView: View {
     }
 
     @ViewBuilder
+    private var packagingLayer: some View {
+        switch viewModel.currentStep {
+        case .cpTest:
+            cpTestLayer
+        case .dicing:
+            dicingLayer
+        case .dieAttach:
+            dieAttachLayer
+        case .wireBond:
+            wireBondLayer
+        case .molding:
+            moldingLayer
+        case .finalTest:
+            finalTestLayer
+        default:
+            EmptyView()
+        }
+    }
+
+    private var cpTestLayer: some View {
+        let resultTone: Color = {
+            if let pass = viewModel.cpResultPass {
+                return pass ? .green : .red
+            }
+            return .cyan
+        }()
+
+        return ZStack {
+            ForEach(viewModel.cpProbePoints) { probe in
+                Circle()
+                    .stroke(
+                        probe.tested
+                            ? (probe.pass ? Color.green.opacity(0.9) : Color.red.opacity(0.9))
+                            : Color.cyan.opacity(0.9),
+                        lineWidth: 2
+                    )
+                    .background(
+                        Circle().fill(
+                            probe.tested
+                                ? (probe.pass ? Color.green.opacity(0.28) : Color.red.opacity(0.28))
+                                : Color.clear
+                        )
+                    )
+                    .frame(width: 18, height: 18)
+                    .position(x: probe.point.x * size, y: probe.point.y * size)
+            }
+
+            if let contact = viewModel.cpProbeContact {
+                Rectangle()
+                    .fill(Color.gray.opacity(0.8))
+                    .frame(width: 3, height: 74)
+                    .position(x: contact.x * size, y: (contact.y * size) - 32)
+                    .overlay(alignment: .bottom) {
+                        Circle()
+                            .fill(Color.gray)
+                            .frame(width: 9, height: 9)
+                            .offset(y: 4)
+                    }
+            }
+
+            if let result = viewModel.cpResultText {
+                VStack(spacing: 4) {
+                    Text(result)
+                        .font(.caption.bold())
+                        .foregroundStyle(resultTone)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(resultTone.opacity(0.2))
+                        .frame(width: 70, height: 18)
+                        .overlay {
+                            Capsule()
+                                .fill(resultTone)
+                                .frame(width: 24 + (viewModel.cpWaveProgress * 42), height: 4)
+                        }
+                }
+                .offset(y: -size * 0.43)
+            }
+        }
+    }
+
+    private var dicingLayer: some View {
+        ZStack {
+            ForEach(viewModel.dicingLines) { line in
+                Path { path in
+                    path.move(to: CGPoint(x: line.start.x * size, y: line.start.y * size))
+                    path.addLine(to: CGPoint(x: line.end.x * size, y: line.end.y * size))
+                }
+                .stroke(
+                    line.completed ? Color.green.opacity(0.85) : Color.white.opacity(0.65),
+                    style: StrokeStyle(lineWidth: 2.2, lineCap: .round, dash: [7, 6])
+                )
+            }
+
+            ForEach(Array(viewModel.dicingStrokeSegments.enumerated()), id: \.offset) { _, segment in
+                Path { path in
+                    guard let first = segment.first else { return }
+                    path.move(to: CGPoint(x: first.x * size, y: first.y * size))
+                    for point in segment.dropFirst() {
+                        path.addLine(to: CGPoint(x: point.x * size, y: point.y * size))
+                    }
+                }
+                .stroke(Color.orange.opacity(0.85), style: StrokeStyle(lineWidth: 3.2, lineCap: .round))
+            }
+
+            if viewModel.dicedMode {
+                dicedRectPiece
+            }
+        }
+    }
+
+    private var dicedRectPiece: some View {
+        let cutout = viewModel.dicingCutoutRectNormalized
+        let cutoutWidth = size * cutout.width
+        let cutoutHeight = size * cutout.height
+        let storage = viewModel.dicingPieceStoragePointNormalized
+
+        return ZStack {
+            RoundedRectangle(cornerRadius: 5)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(red: 0.66, green: 0.73, blue: 0.8), Color(red: 0.48, green: 0.56, blue: 0.65)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(width: cutoutWidth, height: cutoutHeight)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 5)
+                        .stroke(Color.white.opacity(0.52), lineWidth: 1)
+                )
+                .position(x: storage.x * size, y: storage.y * size)
+
+            RoundedRectangle(cornerRadius: 5)
+                .stroke(Color.white.opacity(0.45), style: StrokeStyle(lineWidth: 1.4, dash: [5, 4]))
+                .frame(width: cutoutWidth, height: cutoutHeight)
+                .position(x: cutout.midX * size, y: cutout.midY * size)
+        }
+    }
+
+    private var basePackagingBoard: some View {
+        let cutout = viewModel.dicingCutoutRectNormalized
+        let boardScaleX: CGFloat = 1.3
+        let boardScaleY: CGFloat = 1.28
+        return ZStack {
+            RoundedRectangle(cornerRadius: 7)
+                .fill(Color.black.opacity(0.28))
+                .frame(width: size * cutout.width * boardScaleX, height: size * cutout.height * boardScaleY)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 7)
+                        .stroke(Color.white.opacity(0.32), lineWidth: 1.4)
+                )
+        }
+    }
+
+    private var dieAttachLayer: some View {
+        let cutout = viewModel.dicingCutoutRectNormalized
+        let target = viewModel.dieAttachTargetPointNormalized
+        return ZStack {
+            basePackagingBoard
+            if !viewModel.bondDiePlaced {
+                RoundedRectangle(cornerRadius: 5)
+                    .stroke(Color.white.opacity(0.7), style: StrokeStyle(lineWidth: 1.4, dash: [5, 4]))
+                    .frame(width: size * cutout.width, height: size * cutout.height)
+                    .position(x: target.x * size, y: target.y * size)
+            }
+            dieBody
+        }
+    }
+
+    private var wireBondLayer: some View {
+        let p = CGFloat(viewModel.wireBondIntroProgress)
+        let zoom = 0.95 + (1.35 * p)
+        return ZStack {
+            basePackagingBoard
+                .scaleEffect(zoom)
+                .opacity(0.5 + (0.5 * p))
+
+            dieBody
+                .scaleEffect(zoom)
+                .opacity(0.5 + (0.5 * p))
+
+            ForEach(viewModel.bondPads.filter { !$0.connected }) { pad in
+                Circle()
+                    .fill(Color.orange.opacity(0.7))
+                    .frame(width: 9, height: 9)
+                    .position(x: pad.point.x * size, y: pad.point.y * size)
+            }
+
+            ForEach(viewModel.bondWires) { wire in
+                Path { path in
+                    path.move(to: CGPoint(x: wire.from.x * size, y: wire.from.y * size))
+                    path.addLine(to: CGPoint(x: wire.to.x * size, y: wire.to.y * size))
+                }
+                .stroke(Color.black.opacity(0.9), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
+        }
+    }
+
+    private var dieBody: some View {
+        let cutout = viewModel.dicingCutoutRectNormalized
+        return RoundedRectangle(cornerRadius: 5)
+            .fill(
+                LinearGradient(
+                    colors: [Color(red: 0.66, green: 0.73, blue: 0.8), Color(red: 0.48, green: 0.56, blue: 0.65)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .frame(width: size * cutout.width, height: size * cutout.height)
+            .overlay(
+                RoundedRectangle(cornerRadius: 5)
+                    .stroke(Color.white.opacity(0.52), lineWidth: 1)
+            )
+            .position(x: viewModel.bondDiePosition.x * size, y: viewModel.bondDiePosition.y * size)
+    }
+
+    @ViewBuilder
+    private var waferCutoutLayer: some View {
+        let cutout = viewModel.dicingCutoutRectNormalized
+        let showCutout = viewModel.phase == .packaging
+            && (viewModel.currentStep.rawValue > ProcessStep.dicing.rawValue || viewModel.dicedMode)
+        if showCutout {
+            RoundedRectangle(cornerRadius: 5)
+                .fill(Color.black.opacity(0.5))
+                .frame(width: size * cutout.width, height: size * cutout.height)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 5)
+                        .stroke(Color.white.opacity(0.22), lineWidth: 1)
+                )
+                .position(x: cutout.midX * size, y: cutout.midY * size)
+        }
+    }
+
+    private var moldingLayer: some View {
+        let cutout = viewModel.dicingCutoutRectNormalized
+        let zoom = 0.95 + (1.35 * CGFloat(viewModel.wireBondIntroProgress))
+        let moldingWidth = size * cutout.width * zoom
+        let moldingHeight = size * cutout.height * zoom
+        return ZStack {
+            wireBondLayer
+            if viewModel.moldingApplied {
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(Color.black.opacity(0.82))
+                    .frame(width: moldingWidth, height: moldingHeight)
+                    .overlay(
+                        ZStack {
+                            // Left-top: event label
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Swift Student Challenge")
+                                    .font(.system(size: size * 0.022, weight: .semibold))
+                                Text("26")
+                                    .font(.system(size: size * 0.025, weight: .bold))
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .padding(.top, 8)
+                            .padding(.leading, 8)
+
+                            // Center: chip custom name
+                            Text(viewModel.chipCustomName.isEmpty ? "HELLO WORLD" : viewModel.chipCustomName)
+                                .font(.system(size: size * 0.033, weight: .bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .textCase(.uppercase)
+
+                            // Right-bottom: date
+                            Text(currentDateText)
+                                .font(.system(size: size * 0.02, weight: .medium, design: .monospaced))
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                                .padding(.trailing, 8)
+                                .padding(.bottom, 7)
+                        }
+                        .foregroundStyle(Color.white.opacity(0.92))
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .position(x: viewModel.bondDiePosition.x * size, y: viewModel.bondDiePosition.y * size)
+            }
+        }
+    }
+
+    private var currentDateText: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_TW")
+        formatter.dateFormat = "yyyy.MM.dd"
+        return formatter.string(from: Date())
+    }
+
+    private var finalTestLayer: some View {
+        ZStack {
+            moldingLayer
+            VStack(spacing: 6) {
+                Text("壓力測試")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                ProgressView(value: viewModel.finalTestPressure, total: 1)
+                    .tint(.red)
+                    .frame(width: 120)
+                Text("\(Int(viewModel.finalTestPressure * 100))%")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.85))
+                if viewModel.finalTestQualified {
+                    Text("合格")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.green)
+                }
+            }
+            .padding(10)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .offset(y: -size * 0.38)
+        }
+    }
+
+    private var packagingProtectiveFilmLayer: some View {
+        return Circle()
+            .fill(Color.black.opacity(0.3))
+            .overlay(Circle().stroke(Color.black.opacity(0.45), lineWidth: 1.2))
+            .opacity(viewModel.phase == .packaging ? 1 : 0)
+            .animation(.easeInOut(duration: 0.25), value: viewModel.phase)
+            .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
     private func circuitPatternGroup(
         traces: [CircuitTrace],
         cells: [CGRect],
-        nodes: [CGPoint],
         traceColor: Color,
-        cellColor: Color,
-        nodeColor: Color
+        cellColor: Color
     ) -> some View {
         ZStack {
             ForEach(traces) { trace in
@@ -414,13 +742,6 @@ struct WaferStageView: View {
                     .stroke(cellColor, lineWidth: 1.6)
                     .frame(width: cell.width * size, height: cell.height * size)
                     .position(x: cell.midX * size, y: cell.midY * size)
-            }
-
-            ForEach(Array(nodes.enumerated()), id: \.offset) { _, node in
-                Circle()
-                    .fill(nodeColor)
-                    .frame(width: 4, height: 4)
-                    .position(x: node.x * size, y: node.y * size)
             }
         }
     }

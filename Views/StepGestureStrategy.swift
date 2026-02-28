@@ -16,6 +16,12 @@ struct StepGestureStrategyFactory {
         case .ionImplantation: return IonImplantationGestureStrategy()
         case .diffusion: return DiffusionGestureStrategy()
         case .cmp: return CMPGestureStrategy()
+        case .cpTest: return CPTestGestureStrategy()
+        case .dicing: return DicingGestureStrategy()
+        case .dieAttach: return DieAttachGestureStrategy()
+        case .wireBond: return WireBondGestureStrategy()
+        case .molding: return MoldingGestureStrategy()
+        case .finalTest: return FinalTestGestureStrategy()
         }
     }
 }
@@ -26,7 +32,10 @@ private struct WetCleanGestureStrategy: StepGestureStrategy {
         AnyView(
             content
                 .gesture(
-                    LongPressGesture(minimumDuration: 2.0, maximumDistance: .greatestFiniteMagnitude)
+                    LongPressGesture(
+                        minimumDuration: TutorialTiming.wetCleanActivationPressDuration,
+                        maximumDistance: .greatestFiniteMagnitude
+                    )
                         .onChanged { _ in
                             vm.wetCleanLongPressChanged()
                             vm.wetCleanLongPressActivated()
@@ -84,7 +93,7 @@ private struct LithographyGestureStrategy: StepGestureStrategy {
     func apply(to content: AnyView, in waferRect: CGRect, viewModel vm: ProcessTutorialViewModel) -> AnyView {
         AnyView(
             content.onLongPressGesture(
-                minimumDuration: 5.0,
+                minimumDuration: TutorialTiming.lithographyPressDuration,
                 maximumDistance: .greatestFiniteMagnitude,
                 pressing: { isPressing in
                     if isPressing {
@@ -162,6 +171,104 @@ private struct CMPGestureStrategy: StepGestureStrategy {
                         vm.cmpDragChanged(translation: value.translation, point: point)
                     }
             )
+        )
+    }
+}
+
+@MainActor
+private struct CPTestGestureStrategy: StepGestureStrategy {
+    func apply(to content: AnyView, in waferRect: CGRect, viewModel vm: ProcessTutorialViewModel) -> AnyView {
+        AnyView(
+            content.gesture(
+                DragGesture(minimumDistance: 0)
+                    .onEnded { value in
+                        let point = vm.normalizedPoint(value.location, in: waferRect)
+                        vm.cpTestTap(at: point)
+                    }
+            )
+        )
+    }
+}
+
+@MainActor
+private struct DicingGestureStrategy: StepGestureStrategy {
+    func apply(to content: AnyView, in waferRect: CGRect, viewModel vm: ProcessTutorialViewModel) -> AnyView {
+        AnyView(
+            content.gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        let point = vm.normalizedPoint(value.location, in: waferRect)
+                        vm.dicingDragChanged(to: point)
+                    }
+                    .onEnded { _ in
+                        vm.dicingDragEnded()
+                    }
+            )
+        )
+    }
+}
+
+@MainActor
+private struct DieAttachGestureStrategy: StepGestureStrategy {
+    func apply(to content: AnyView, in waferRect: CGRect, viewModel vm: ProcessTutorialViewModel) -> AnyView {
+        AnyView(
+            content.gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        let point = vm.normalizedPoint(value.location, in: waferRect)
+                        vm.dieAttachDragChanged(to: point)
+                    }
+                    .onEnded { value in
+                        let point = vm.normalizedPoint(value.location, in: waferRect)
+                        vm.dieAttachDragEnded(translation: value.translation, point: point)
+                    }
+            )
+        )
+    }
+}
+
+@MainActor
+private struct WireBondGestureStrategy: StepGestureStrategy {
+    func apply(to content: AnyView, in waferRect: CGRect, viewModel vm: ProcessTutorialViewModel) -> AnyView {
+        AnyView(
+            content.gesture(
+                DragGesture(minimumDistance: 0)
+                    .onEnded { value in
+                        let point = vm.normalizedPoint(value.location, in: waferRect)
+                        vm.wireBondTap(at: point)
+                    }
+            )
+        )
+    }
+}
+
+@MainActor
+private struct MoldingGestureStrategy: StepGestureStrategy {
+    func apply(to content: AnyView, in waferRect: CGRect, viewModel vm: ProcessTutorialViewModel) -> AnyView {
+        AnyView(
+            content.onTapGesture {
+                vm.moldingTap()
+            }
+        )
+    }
+}
+
+@MainActor
+private struct FinalTestGestureStrategy: StepGestureStrategy {
+    func apply(to content: AnyView, in waferRect: CGRect, viewModel vm: ProcessTutorialViewModel) -> AnyView {
+        AnyView(
+            content
+                .gesture(
+                    DragGesture(minimumDistance: 12)
+                        .onChanged { value in
+                            if abs(value.translation.width) + abs(value.translation.height) > 24 {
+                                vm.finalTestShakeDetected()
+                            }
+                        }
+                        .onEnded { _ in
+                            vm.finalTestShakeEnded()
+                        }
+                )
         )
     }
 }

@@ -1,6 +1,7 @@
 import Foundation
 
 enum ProcessStep: Int, CaseIterable, Hashable {
+    // Part 1: Wafer Manufacturing
     case wetClean = 1
     case deposition
     case lithography
@@ -8,6 +9,13 @@ enum ProcessStep: Int, CaseIterable, Hashable {
     case ionImplantation
     case diffusion
     case cmp
+    // Part 2: Packaging & Testing
+    case cpTest
+    case dicing
+    case dieAttach
+    case wireBond
+    case molding
+    case finalTest
 
     var title: String {
         switch self {
@@ -18,6 +26,12 @@ enum ProcessStep: Int, CaseIterable, Hashable {
         case .ionImplantation: return "5. 離子植入 (Ion Implantation)"
         case .diffusion: return "6. 擴散 (Diffusion)"
         case .cmp: return "7. 化學機械研磨 (CMP)"
+        case .cpTest: return "1. 晶圓針測 (CP Test)"
+        case .dicing: return "2. 切割 (Dicing)"
+        case .dieAttach: return "3. 黏晶 (Die Attach)"
+        case .wireBond: return "4. 打線 (Wire Bonding)"
+        case .molding: return "5. 封膠與印字 (Molding)"
+        case .finalTest: return "6. 終測 (Final Test)"
         }
     }
 
@@ -37,6 +51,18 @@ enum ProcessStep: Int, CaseIterable, Hashable {
             return "雙指撥開升溫到 0~1500°C，控制在 900~1100°C 讓進度條累積到 100%。"
         case .cmp:
             return "水平摩擦進行研磨，完成後最外圈會形成鍍膜。"
+        case .cpTest:
+            return "點擊指定探測點，探針落下並顯示 Pass。"
+        case .dicing:
+            return "沿虛線滑動完成切割，晶圓分裂成多顆裸晶。"
+        case .dieAttach:
+            return "拖曳長方形裸晶到基板中央完成黏晶。"
+        case .wireBond:
+            return "點擊焊盤完成打線，共需連接 16 隻腳（上/下/左/右各 4）。"
+        case .molding:
+            return "點擊後封膠覆蓋，並印上 A15 / TSMC。"
+        case .finalTest:
+            return "搖晃手機模擬高溫壓力測試，壓力到達門檻後顯示合格。"
         }
     }
 
@@ -49,6 +75,24 @@ enum ProcessStep: Int, CaseIterable, Hashable {
         case .ionImplantation: return "Multiple Taps"
         case .diffusion: return "Pinch Out + Keep In Range"
         case .cmp: return "Horizontal Scrub"
+        case .cpTest: return "Tap Target Points"
+        case .dicing: return "Draw Along Dashed Lines"
+        case .dieAttach: return "Drag Die To Center"
+        case .wireBond: return "Tap 8 Bond Pads"
+        case .molding: return "Tap"
+        case .finalTest: return "Shake Device"
+        }
+    }
+}
+
+enum TutorialPhase: Hashable {
+    case wafer
+    case packaging
+
+    var title: String {
+        switch self {
+        case .wafer: return "積體電路製造"
+        case .packaging: return "封裝與測試"
         }
     }
 }

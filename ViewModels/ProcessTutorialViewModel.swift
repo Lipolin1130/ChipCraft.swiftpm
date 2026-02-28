@@ -4,21 +4,38 @@ import SwiftUI
 
 @MainActor
 final class ProcessTutorialViewModel: ObservableObject {
-    private let cleanDwellRequired: TimeInterval = 1.0
+    private let waferSteps: [ProcessStep] = [.wetClean, .deposition, .lithography, .etching, .ionImplantation, .diffusion, .cmp]
+    private let packagingSteps: [ProcessStep] = [.cpTest, .dicing, .dieAttach, .wireBond, .molding, .finalTest]
+    private let cleanDwellRequired: TimeInterval = TutorialTiming.wetCleanPointDwellDuration
     private let etchGridSize = 28
     private let etchRemovalRadius: CGFloat = 0.12
     private let ionTargetHitRadius: CGFloat = 0.055
-    private let ionMissLifetime: TimeInterval = 0.35
+    private let ionMissLifetime: TimeInterval = TutorialTiming.ionMissLifetime
     private let diffusionTargetRange = 900...1100
-    private let diffusionIncreasePerTick: Double = 0.02
-    private let diffusionDecreasePerTick: Double = 0.015
-    private let lithographyRequiredPressDuration: TimeInterval = 5.0
+    private let diffusionIncreasePerTick: Double = TutorialTiming.diffusionProgressIncreasePerSecond * TutorialTiming.tickInterval
+    private let diffusionDecreasePerTick: Double = TutorialTiming.diffusionProgressDecreasePerSecond * TutorialTiming.tickInterval
+    private let lithographyRequiredPressDuration: TimeInterval = TutorialTiming.lithographyPressDuration
+    private let finalTestPressureIncreasePerTick: Double = TutorialTiming.finalTestPressureIncreasePerSecond * TutorialTiming.tickInterval
+    private let finalTestPressureDecreasePerTick: Double = TutorialTiming.finalTestPressureDecreasePerSecond * TutorialTiming.tickInterval
+    private let finalTestPassThreshold: Double = 1.0
+    private let dicingLineHitTolerance: CGFloat = 0.05
+    private let dicingEdgeCoverageThreshold: CGFloat = 0.75
+    private let dicingMaxFailedAttempts = 4
+    private let dicingStrokeSeparator = CGPoint(x: -1, y: -1)
+    private let dicingCutoutRect = CGRect(x: 0.42, y: 0.37, width: 0.16, height: 0.26)
+    private let dicingPieceStoragePoint = CGPoint(x: 0.70, y: 0.30)
+    private let wireBondBoardScaleX: CGFloat = 1.3
+    private let wireBondBoardScaleY: CGFloat = 1.28
+    private let wireBondPadOutset: CGFloat = 0.07
+    private let wireBondZoomTarget: CGFloat = 2.3
 
     let totalRounds = 2
 
+    @Published var phase: TutorialPhase = .wafer
     @Published var currentStep: ProcessStep = .wetClean
     @Published var currentRound = 1
     @Published var completedSteps: Set<ProcessStep> = []
+    @Published var tutorialCompleted = false
 
     @Published var sprayActive = false
     @Published var dustOpacity = 1.0
@@ -59,7 +76,34 @@ final class ProcessTutorialViewModel: ObservableObject {
     @Published var polishingAngle = 0.0
     @Published var cmpCoatingVisible = false
 
+    @Published var cpProbePoints: [CPProbePoint] = []
+    @Published var cpProbeContact: CGPoint?
+    @Published var cpResultText: String?
+    @Published var cpResultPass: Bool?
+    @Published var cpWaveProgress: Double = 0.0
+
+    @Published var dicingLines: [DicingCutLine] = []
+    @Published var dicingTrail: [CGPoint] = []
+    @Published var dicedMode = false
+    @Published var dicingFailedAttempts = 0
+
+    @Published var bondDiePosition = CGPoint(x: 0.28, y: 0.3)
+    @Published var bondDiePlaced = false
+    @Published var bondPads: [BondPad] = []
+    @Published var bondWires: [BondWire] = []
+    @Published var wireBondIntroProgress: Double = 1
+
+    @Published var moldingApplied = false
+    @Published var chipCustomName = ""
+    @Published var showChipNamePrompt = false
+    @Published var packagingFilmVisible = false
+
+    @Published var finalTestShaking = false
+    @Published var finalTestPressure: Double = 0
+    @Published var finalTestQualified = false
+
     private var lithographyPressStart: Date?
+    private var dicingStrokeActive = false
 
     let dustPoints: [CGPoint] = [
         CGPoint(x: 0.22, y: 0.28), CGPoint(x: 0.44, y: 0.19), CGPoint(x: 0.64, y: 0.25),
@@ -73,11 +117,46 @@ final class ProcessTutorialViewModel: ObservableObject {
     }
 
     var totalProgressCount: Int {
-        ProcessStep.allCases.count * totalRounds
+        (waferSteps.count * totalRounds) + packagingSteps.count
     }
 
     var completedProgressCount: Int {
-        (currentRound - 1) * ProcessStep.allCases.count + completedSteps.count
+        switch phase {
+        case .wafer:
+            return ((currentRound - 1) * waferSteps.count) + completedSteps.count
+        case .packaging:
+            return (waferSteps.count * totalRounds) + completedSteps.count
+        }
+    }
+
+    var phaseStepCount: Int {
+        switch phase {
+        case .wafer: return waferSteps.count
+        case .packaging: return packagingSteps.count
+        }
+    }
+
+    var currentStepOrderInPhase: Int {
+        switch phase {
+        case .wafer:
+            return (waferSteps.firstIndex(of: currentStep) ?? 0) + 1
+        case .packaging:
+            return (packagingSteps.firstIndex(of: currentStep) ?? 0) + 1
+        }
+    }
+
+    var dicingCutoutRectNormalized: CGRect { dicingCutoutRect }
+    var dicingPieceStoragePointNormalized: CGPoint { dicingPieceStoragePoint }
+    var dieAttachTargetPointNormalized: CGPoint { CGPoint(x: dicingCutoutRect.midX, y: dicingCutoutRect.midY) }
+
+    var nextButtonTitle: String {
+        if phase == .packaging && currentStep == .finalTest {
+            return "完成教學"
+        }
+        if phase == .wafer && currentStep == .cmp && currentRound == totalRounds {
+            return "進入封裝"
+        }
+        return "下一步"
     }
 
     func markStepCompleted(_ step: ProcessStep) {
@@ -87,23 +166,23 @@ final class ProcessTutorialViewModel: ObservableObject {
 
     func goToNextStep() {
         guard completedSteps.contains(currentStep) else { return }
-        let leavingStep = currentStep
-        if let next = ProcessStep(rawValue: currentStep.rawValue + 1) {
-            if next == .lithography {
-                regenerateCircuitPattern(for: currentRound)
-            } else if next == .ionImplantation {
-                prepareIonTargets()
-            }
-            currentStep = next
-            clearTransientState(afterLeaving: leavingStep)
-            return
+        if phase == .wafer {
+            advanceWaferPhase()
+        } else {
+            advancePackagingPhase()
         }
+    }
 
-        if currentRound < totalRounds {
-            currentRound += 1
-            currentStep = .wetClean
-            resetForNewRound()
-        }
+    func skipCurrentStepForTesting() {
+        guard !tutorialCompleted else { return }
+        markStepCompleted(currentStep)
+        goToNextStep()
+    }
+
+    func jumpToPackagingForTesting() {
+        guard phase == .wafer else { return }
+        currentRound = totalRounds
+        enterPackagingPhase()
     }
 
     func resetCurrentStep() {
@@ -156,11 +235,29 @@ final class ProcessTutorialViewModel: ObservableObject {
         ionMissTaps.removeAll { now.timeIntervalSince($0.time) > ionMissLifetime }
     }
 
+    func handleFinalTestTick() {
+        guard currentStep == .finalTest else { return }
+        guard !finalTestQualified else {
+            finalTestPressure = finalTestPassThreshold
+            return
+        }
+        if finalTestShaking {
+            finalTestPressure = min(finalTestPassThreshold, finalTestPressure + finalTestPressureIncreasePerTick)
+        } else {
+            finalTestPressure = max(0, finalTestPressure - finalTestPressureDecreasePerTick)
+        }
+        if finalTestPressure >= finalTestPassThreshold {
+            finalTestQualified = true
+            markStepCompleted(.finalTest)
+        }
+    }
+
     func handleLithographyTick() {
         guard currentStep == .lithography else { return }
         guard lithographyPressing else { return }
         guard !completedSteps.contains(.lithography) else {
             lithographyHoldProgress = 1
+            lithographyPatternOpacity = 0.82
             return
         }
 
@@ -172,6 +269,17 @@ final class ProcessTutorialViewModel: ObservableObject {
         let elapsed = now.timeIntervalSince(lithographyPressStart ?? now)
         let progress = min(max(elapsed / lithographyRequiredPressDuration, 0), 1)
         lithographyHoldProgress = progress
+        lithographyPatternOpacity = 0.82 * progress
+    }
+
+    func finalTestShakeDetected() {
+        guard currentStep == .finalTest else { return }
+        finalTestShaking = true
+    }
+
+    func finalTestShakeEnded() {
+        guard currentStep == .finalTest else { return }
+        finalTestShaking = false
     }
 
     func wetCleanLongPressChanged() {
@@ -194,7 +302,7 @@ final class ProcessTutorialViewModel: ObservableObject {
 
     func wetCleanDragChanged(nozzlePoint: CGPoint, waterPoint: CGPoint, waterRadius: CGSize) {
         sprayPosition = nozzlePoint
-        logWetCleanMovement(nozzlePoint: nozzlePoint, waterPoint: waterPoint, waterRadius: waterRadius)
+//        logWetCleanMovement(nozzlePoint: nozzlePoint, waterPoint: waterPoint, waterRadius: waterRadius)
         guard cleanModeEnabled else { return }
 
         guard isInsideWafer(waterPoint) else {
@@ -207,7 +315,6 @@ final class ProcessTutorialViewModel: ObservableObject {
             if cleanHoverIndex != index {
                 cleanHoverIndex = index
                 cleanHoverLastTime = Date()
-                print("WetClean hit point index=\(index), dwell=\(String(format: "%.2f", cleanPoints[index].dwell))s")
             }
         } else {
             cleanHoverIndex = nil
@@ -239,8 +346,10 @@ final class ProcessTutorialViewModel: ObservableObject {
 
     func lithographyLongPressChanged() {
         guard currentStep == .lithography else { return }
-        if lithographyPressStart == nil {
+        if !lithographyPressing {
             lithographyPressStart = Date()
+            lithographyHoldProgress = 0
+            lithographyPatternOpacity = 0
         }
         lithographyLightVisible = true
         lithographyPressing = true
@@ -256,6 +365,7 @@ final class ProcessTutorialViewModel: ObservableObject {
         lithographyPressStart = nil
         if !completedSteps.contains(.lithography) {
             lithographyHoldProgress = 0
+            lithographyPatternOpacity = 0
         }
         withAnimation(.easeInOut(duration: 0.2)) {
             lithographyGlow = 0
@@ -332,6 +442,120 @@ final class ProcessTutorialViewModel: ObservableObject {
         }
     }
 
+    func cpTestTap(at point: CGPoint) {
+        guard currentStep == .cpTest else { return }
+        guard let idx = nearestUntestedCPIndex(to: point) else { return }
+        cpProbePoints[idx].tested = true
+        let pass = Double.random(in: 0...1) < 0.5
+        cpProbePoints[idx].pass = pass
+        cpProbeContact = cpProbePoints[idx].point
+        cpResultText = pass ? "Pass" : "Fail"
+        cpResultPass = pass
+        cpWaveProgress = pass ? 1 : 0.55
+        if cpProbePoints.allSatisfy(\.tested) {
+            markStepCompleted(.cpTest)
+        }
+    }
+
+    func dicingDragChanged(to point: CGPoint) {
+        guard currentStep == .dicing else { return }
+        guard isInsideWafer(point) else { return }
+
+        if !dicingStrokeActive {
+            if !dicingTrail.isEmpty {
+                dicingTrail.append(dicingStrokeSeparator)
+            }
+            dicingStrokeActive = true
+        }
+
+        dicingTrail.append(point)
+        markCompletedDicingLines(near: point)
+        if dicingLines.allSatisfy(\.completed) {
+            dicingTrail = []
+            dicedMode = true
+            dicingFailedAttempts = 0
+            markStepCompleted(.dicing)
+        }
+    }
+
+    func dicingDragEnded() {
+        guard currentStep == .dicing else { return }
+        guard dicingStrokeActive else { return }
+        dicingStrokeActive = false
+
+        completeDicingByEdgeCoverageIfNeeded()
+        if dicingLines.allSatisfy(\.completed) {
+            dicingTrail = []
+            dicedMode = true
+            dicingFailedAttempts = 0
+            markStepCompleted(.dicing)
+            return
+        }
+
+        dicingFailedAttempts += 1
+        if dicingFailedAttempts >= dicingMaxFailedAttempts {
+            // Re-check completion right before reset to avoid clearing a just-finished attempt.
+            completeDicingByEdgeCoverageIfNeeded()
+            if dicingLines.allSatisfy(\.completed) {
+                dicingTrail = []
+                dicedMode = true
+                dicingFailedAttempts = 0
+                markStepCompleted(.dicing)
+            } else {
+                resetDicingAttemptsAndDrawing()
+            }
+        }
+    }
+
+    func dieAttachDragChanged(to point: CGPoint) {
+        guard currentStep == .dieAttach else { return }
+        guard !bondDiePlaced else { return }
+        bondDiePosition = point
+    }
+
+    func dieAttachDragEnded(translation: CGSize, point: CGPoint) {
+        guard currentStep == .dieAttach else { return }
+        guard translation.width.magnitude >= 8 || translation.height.magnitude >= 8 else { return }
+        let target = dieAttachTargetPointNormalized
+        if isNear(point, target, threshold: 0.11) {
+            bondDiePlaced = true
+            withAnimation(.easeOut(duration: 0.2)) {
+                bondDiePosition = target
+            }
+            markStepCompleted(.dieAttach)
+        }
+    }
+
+    func wireBondTap(at point: CGPoint) {
+        guard currentStep == .wireBond else { return }
+        guard wireBondIntroProgress >= 0.98 else { return }
+        guard bondDiePlaced else { return }
+        guard let idx = nearestUnconnectedPad(to: point) else { return }
+        bondPads[idx].connected = true
+        let pad = bondPads[idx].point
+        bondWires.append(BondWire(from: axisAlignedBoardAnchor(for: pad), to: pad))
+        if bondPads.allSatisfy(\.connected) {
+            markStepCompleted(.wireBond)
+        }
+    }
+
+    func moldingTap() {
+        guard currentStep == .molding else { return }
+        moldingApplied = true
+        packagingFilmVisible = true
+        showChipNamePrompt = true
+        markStepCompleted(.molding)
+    }
+
+    func submitChipName(_ rawName: String) {
+        chipCustomName = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        showChipNamePrompt = false
+    }
+
+    func dismissChipNamePrompt() {
+        showChipNamePrompt = false
+    }
+
     func normalizedPoint(_ point: CGPoint, in rect: CGRect) -> CGPoint {
         CGPoint(
             x: min(max(point.x / rect.width, 0), 1),
@@ -367,6 +591,22 @@ final class ProcessTutorialViewModel: ObservableObject {
             polishingHead = CGPoint(x: 0.5, y: 0.5)
             polishingAngle = 0
             cmpCoatingVisible = false
+        case .cpTest:
+            prepareCPTestPoints()
+        case .dicing:
+            prepareDicingState()
+        case .dieAttach:
+            prepareDieAttachState()
+        case .wireBond:
+            prepareWireBondState(resetExistingConnections: true)
+        case .molding:
+            moldingApplied = false
+            chipCustomName = ""
+            showChipNamePrompt = false
+        case .finalTest:
+            finalTestShaking = false
+            finalTestPressure = 0
+            finalTestQualified = false
         }
     }
 
@@ -420,6 +660,80 @@ final class ProcessTutorialViewModel: ObservableObject {
             resetLithographyState(clearPatternOpacity: false)
         case .ionImplantation:
             ionMissTaps = []
+        case .finalTest:
+            finalTestShaking = false
+        default:
+            break
+        }
+    }
+
+    private func advanceWaferPhase() {
+        let leavingStep = currentStep
+        guard let currentIndex = waferSteps.firstIndex(of: currentStep) else { return }
+
+        if currentIndex < waferSteps.count - 1 {
+            let next = waferSteps[currentIndex + 1]
+            if next == .lithography {
+                regenerateCircuitPattern(for: currentRound)
+            } else if next == .ionImplantation {
+                prepareIonTargets()
+            }
+            currentStep = next
+            clearTransientState(afterLeaving: leavingStep)
+            return
+        }
+
+        if currentRound < totalRounds {
+            currentRound += 1
+            currentStep = .wetClean
+            resetForNewRound()
+        } else {
+            enterPackagingPhase()
+        }
+    }
+
+    private func advancePackagingPhase() {
+        let leavingStep = currentStep
+        guard let currentIndex = packagingSteps.firstIndex(of: currentStep) else { return }
+
+        if currentIndex < packagingSteps.count - 1 {
+            currentStep = packagingSteps[currentIndex + 1]
+            preparePackagingStep(currentStep)
+            clearTransientState(afterLeaving: leavingStep)
+        } else {
+            tutorialCompleted = true
+        }
+    }
+
+    private func enterPackagingPhase() {
+        phase = .packaging
+        currentStep = .cpTest
+        completedSteps.removeAll()
+        packagingFilmVisible = false
+        preparePackagingStep(.cpTest)
+    }
+
+    private func preparePackagingStep(_ step: ProcessStep) {
+        switch step {
+        case .cpTest:
+            prepareCPTestPoints()
+            cpResultText = nil
+            cpResultPass = nil
+            cpWaveProgress = 0
+            packagingFilmVisible = false
+        case .dicing:
+            prepareDicingState()
+        case .dieAttach:
+            prepareDieAttachState()
+        case .wireBond:
+            prepareWireBondState(resetExistingConnections: true)
+        case .molding:
+            moldingApplied = false
+            showChipNamePrompt = false
+        case .finalTest:
+            finalTestShaking = false
+            finalTestPressure = 0
+            finalTestQualified = false
         default:
             break
         }
@@ -493,7 +807,7 @@ final class ProcessTutorialViewModel: ObservableObject {
         var attempts = 0
         while targets.count < count && attempts < 200 {
             attempts += 1
-            let point = randomPointInCircle(radius: 0.4)
+            let point = randomPointInCircle(radius: 0.28)
             let tooClose = targets.contains { distance($0.point, point) < 0.11 }
             if !tooClose {
                 targets.append(IonTarget(point: point, hit: false))
@@ -501,6 +815,242 @@ final class ProcessTutorialViewModel: ObservableObject {
         }
         ionTargets = targets
         ionMissTaps = []
+    }
+
+    private func prepareCPTestPoints() {
+        let count = Int.random(in: 5...8)
+        var points: [CPProbePoint] = []
+        var attempts = 0
+        while points.count < count && attempts < 260 {
+            attempts += 1
+            let p = randomPointInCircle(radius: 0.34)
+            let tooClose = points.contains { distance($0.point, p) < 0.1 }
+            if !tooClose {
+                points.append(CPProbePoint(point: p, tested: false, pass: false))
+            }
+        }
+        cpProbePoints = points
+        cpProbeContact = nil
+        cpResultPass = nil
+    }
+
+    private func nearestUntestedCPIndex(to point: CGPoint) -> Int? {
+        cpProbePoints.enumerated()
+            .filter { !$0.element.tested }
+            .min(by: { distance($0.element.point, point) < distance($1.element.point, point) })
+            .flatMap { idx, target in
+                distance(target.point, point) <= 0.08 ? idx : nil
+            }
+    }
+
+    private func prepareDicingState() {
+        dicingTrail = []
+        dicedMode = false
+        dicingFailedAttempts = 0
+        dicingStrokeActive = false
+        let left = dicingCutoutRect.minX
+        let right = dicingCutoutRect.maxX
+        let top = dicingCutoutRect.minY
+        let bottom = dicingCutoutRect.maxY
+        dicingLines = [
+            // Cut out one vertical rectangle die (height > width).
+            DicingCutLine(start: CGPoint(x: left, y: top), end: CGPoint(x: right, y: top), completed: false),
+            DicingCutLine(start: CGPoint(x: right, y: top), end: CGPoint(x: right, y: bottom), completed: false),
+            DicingCutLine(start: CGPoint(x: right, y: bottom), end: CGPoint(x: left, y: bottom), completed: false),
+            DicingCutLine(start: CGPoint(x: left, y: bottom), end: CGPoint(x: left, y: top), completed: false)
+        ]
+    }
+
+    var dicingStrokeSegments: [[CGPoint]] {
+        var segments: [[CGPoint]] = []
+        var current: [CGPoint] = []
+
+        for point in dicingTrail {
+            if point.x < 0 || point.y < 0 {
+                if !current.isEmpty {
+                    segments.append(current)
+                    current = []
+                }
+                continue
+            }
+            current.append(point)
+        }
+        if !current.isEmpty {
+            segments.append(current)
+        }
+        return segments
+    }
+
+    private func markCompletedDicingLines(near point: CGPoint) {
+        for index in dicingLines.indices where !dicingLines[index].completed {
+            if pointToSegmentDistance(point, dicingLines[index].start, dicingLines[index].end) <= dicingLineHitTolerance {
+                let ratio = edgeCoverageRatio(for: dicingLines[index])
+                if ratio >= dicingEdgeCoverageThreshold {
+                    dicingLines[index].completed = true
+                }
+            }
+        }
+    }
+
+    private func completeDicingByEdgeCoverageIfNeeded() {
+        guard !dicingLines.isEmpty, !dicingTrail.isEmpty else { return }
+
+        let coveredEdges = dicingLines.filter { edgeCoverageRatio(for: $0) >= dicingEdgeCoverageThreshold }
+        if coveredEdges.count == dicingLines.count {
+            for i in dicingLines.indices {
+                dicingLines[i].completed = true
+            }
+        }
+    }
+
+    private func resetDicingAttemptsAndDrawing() {
+        dicingTrail = []
+        dicingFailedAttempts = 0
+        dicingStrokeActive = false
+        dicedMode = false
+        completedSteps.remove(.dicing)
+        for index in dicingLines.indices {
+            dicingLines[index].completed = false
+        }
+    }
+
+    private func edgeCoverageRatio(for line: DicingCutLine) -> CGFloat {
+        let segments = dicingStrokeSegments
+        guard !segments.isEmpty else { return 0 }
+
+        let ax = line.start.x
+        let ay = line.start.y
+        let bx = line.end.x
+        let by = line.end.y
+        let abx = bx - ax
+        let aby = by - ay
+        let ab2 = abx * abx + aby * aby
+        guard ab2 > 0 else { return 0 }
+
+        var bestSpan: CGFloat = 0
+        for segment in segments {
+            var minT: CGFloat = 1
+            var maxT: CGFloat = 0
+            var hit = false
+
+            for p in segment {
+                let distance = pointToSegmentDistance(p, line.start, line.end)
+                guard distance <= dicingLineHitTolerance else { continue }
+
+                let apx = p.x - ax
+                let apy = p.y - ay
+                let t = max(0, min(1, (apx * abx + apy * aby) / ab2))
+                minT = min(minT, t)
+                maxT = max(maxT, t)
+                hit = true
+            }
+
+            if hit {
+                bestSpan = max(bestSpan, max(0, min(1, maxT - minT)))
+            }
+        }
+        return bestSpan
+    }
+
+    private func prepareDieAttachState() {
+        bondDiePosition = dicingPieceStoragePointNormalized
+        bondDiePlaced = false
+        prepareWireBondState(resetExistingConnections: true)
+    }
+
+    private func prepareWireBondState(resetExistingConnections: Bool) {
+        if bondDiePlaced {
+            bondDiePosition = dieAttachTargetPointNormalized
+        }
+        if !resetExistingConnections {
+            wireBondIntroProgress = 1
+            return
+        }
+        let center = dieAttachTargetPointNormalized
+        let boardWidth = dicingCutoutRect.width * wireBondBoardScaleX * wireBondZoomTarget
+        let boardHeight = dicingCutoutRect.height * wireBondBoardScaleY * wireBondZoomTarget
+        let boardMinX = center.x - boardWidth / 2
+        let boardMaxX = center.x + boardWidth / 2
+        let boardMinY = center.y - boardHeight / 2
+        let boardMaxY = center.y + boardHeight / 2
+
+        let topBottomXs = (1...4).map { i in
+            boardMinX + (boardWidth * (CGFloat(i) / 5.0))
+        }
+        let leftRightYs = (1...4).map { i in
+            boardMinY + (boardHeight * (CGFloat(i) / 5.0))
+        }
+
+        bondWires = []
+        var pads: [BondPad] = []
+        // Top (4)
+        pads.append(contentsOf: topBottomXs.map { x in
+            BondPad(point: CGPoint(x: x, y: boardMinY - wireBondPadOutset), connected: false)
+        })
+        // Right (4)
+        pads.append(contentsOf: leftRightYs.map { y in
+            BondPad(point: CGPoint(x: boardMaxX + wireBondPadOutset, y: y), connected: false)
+        })
+        // Bottom (4)
+        pads.append(contentsOf: topBottomXs.reversed().map { x in
+            BondPad(point: CGPoint(x: x, y: boardMaxY + wireBondPadOutset), connected: false)
+        })
+        // Left (4)
+        pads.append(contentsOf: leftRightYs.reversed().map { y in
+            BondPad(point: CGPoint(x: boardMinX - wireBondPadOutset, y: y), connected: false)
+        })
+        bondPads = pads
+
+        // Intro: board + die settle into wire-bond position.
+        wireBondIntroProgress = 0
+        withAnimation(.easeOut(duration: 0.65)) {
+            wireBondIntroProgress = 1
+        }
+    }
+
+    private func nearestUnconnectedPad(to point: CGPoint) -> Int? {
+        bondPads.enumerated()
+            .filter { !$0.element.connected }
+            .min(by: { distance($0.element.point, point) < distance($1.element.point, point) })
+            .flatMap { idx, pad in
+                distance(pad.point, point) <= 0.08 ? idx : nil
+            }
+    }
+
+    private func axisAlignedBoardAnchor(for pad: CGPoint) -> CGPoint {
+        let center = dieAttachTargetPointNormalized
+        let boardWidth = dicingCutoutRect.width * wireBondBoardScaleX * wireBondZoomTarget
+        let boardHeight = dicingCutoutRect.height * wireBondBoardScaleY * wireBondZoomTarget
+        let minX = center.x - boardWidth / 2
+        let maxX = center.x + boardWidth / 2
+        let minY = center.y - boardHeight / 2
+        let maxY = center.y + boardHeight / 2
+
+        let dx = pad.x - center.x
+        let dy = pad.y - center.y
+        if abs(dy) >= abs(dx) {
+            // Top / bottom: vertical line.
+            return CGPoint(x: pad.x, y: dy < 0 ? minY : maxY)
+        } else {
+            // Left / right: horizontal line.
+            return CGPoint(x: dx < 0 ? minX : maxX, y: pad.y)
+        }
+    }
+
+    private func isNear(_ a: CGPoint, _ b: CGPoint, threshold: CGFloat) -> Bool {
+        distance(a, b) <= threshold
+    }
+
+    private func pointToSegmentDistance(_ p: CGPoint, _ a: CGPoint, _ b: CGPoint) -> CGFloat {
+        let abx = b.x - a.x
+        let aby = b.y - a.y
+        let apx = p.x - a.x
+        let apy = p.y - a.y
+        let ab2 = abx * abx + aby * aby
+        guard ab2 > 0 else { return distance(p, a) }
+        let t = max(0, min(1, (apx * abx + apy * aby) / ab2))
+        let proj = CGPoint(x: a.x + abx * t, y: a.y + aby * t)
+        return distance(p, proj)
     }
 
     private func randomIonColor() -> Color {
@@ -555,27 +1105,27 @@ final class ProcessTutorialViewModel: ObservableObject {
         var nodes: [CGPoint] = []
         var cells: [CGRect] = []
 
-        let root = randomPointInCircle(radius: 0.1)
+        let root = randomPointInCircle(radius: 0.16)
         var connectedNodes: [CGPoint] = [root]
 
         // Backbone: a few longer connected traces starting from the same root area.
-        let backboneCount = Int.random(in: 3...5)
+        let backboneCount = Int.random(in: 4...6)
         for _ in 0..<backboneCount {
-            let turns = Int.random(in: 6...10)
+            let turns = Int.random(in: 6...9)
             var current = connectedNodes.randomElement() ?? root
             var points = [current]
 
             for _ in 0..<turns {
-                let step = CGFloat.random(in: 0.06...0.14)
-                let horizontal = Bool.random()
+                let step = CGFloat.random(in: 0.05...0.12)
+                let moveVertical = Double.random(in: 0...1) < 0.8
                 let direction: CGFloat = Bool.random() ? 1 : -1
                 var next = current
-                if horizontal {
-                    next.x += direction * step
-                } else {
+                if moveVertical {
                     next.y += direction * step
+                } else {
+                    next.x += direction * step * 0.6
                 }
-                next = clampToWafer(next, margin: 0.1)
+                next = clampToWafer(next, margin: 0.06)
                 if distance(next, current) > 0.001 {
                     points.append(next)
                     connectedNodes.append(next)
@@ -590,26 +1140,26 @@ final class ProcessTutorialViewModel: ObservableObject {
         }
 
         // Branches: almost all start from existing connected nodes to keep one large network.
-        let branchCount = Int.random(in: 12...20)
+        let branchCount = Int.random(in: 14...20)
         for _ in 0..<branchCount {
-            let turns = Int.random(in: 3...7)
+            let turns = Int.random(in: 3...6)
             let startFromConnected = CGFloat.random(in: 0...1) < 0.9
             var current = startFromConnected
                 ? (connectedNodes.randomElement() ?? root)
-                : randomPointInCircle(radius: 0.35)
+                : randomPointInCircle(radius: 0.42)
             var points = [current]
 
             for _ in 0..<turns {
-                let step = CGFloat.random(in: 0.04...0.11)
-                let horizontal = Bool.random()
+                let step = CGFloat.random(in: 0.035...0.095)
+                let moveVertical = Double.random(in: 0...1) < 0.78
                 let direction: CGFloat = Bool.random() ? 1 : -1
                 var next = current
-                if horizontal {
-                    next.x += direction * step
-                } else {
+                if moveVertical {
                     next.y += direction * step
+                } else {
+                    next.x += direction * step * 0.6
                 }
-                next = clampToWafer(next, margin: 0.1)
+                next = clampToWafer(next, margin: 0.06)
                 if distance(next, current) > 0.001 {
                     points.append(next)
                     connectedNodes.append(next)
@@ -623,9 +1173,9 @@ final class ProcessTutorialViewModel: ObservableObject {
             }
         }
 
-        let cellCount = Int.random(in: 8...14)
+        let cellCount = Int.random(in: 10...16)
         for _ in 0..<cellCount {
-            let center = connectedNodes.randomElement() ?? randomPointInCircle(radius: 0.35)
+            let center = connectedNodes.randomElement() ?? randomPointInCircle(radius: 0.42)
             let w = CGFloat.random(in: 0.05...0.1)
             let h = CGFloat.random(in: 0.045...0.09)
             let clampedCenter = clampToWafer(center, margin: max(w, h) * 1.2)
@@ -677,20 +1227,12 @@ final class ProcessTutorialViewModel: ObservableObject {
         return result
     }
 
-    private func logWetCleanMovement(nozzlePoint: CGPoint, waterPoint: CGPoint, waterRadius: CGSize) {
-        guard currentStep == .wetClean else { return }
-        let pointsDescription = cleanPoints.enumerated()
-            .map { idx, p in
-                "\(idx):(\(String(format: "%.3f", p.point.x)),\(String(format: "%.3f", p.point.y)))"
-            }
-            .joined(separator: " ")
-        print(
-            """
-            WetClean move nozzle=(\(String(format: "%.3f", nozzlePoint.x)),\(String(format: "%.3f", nozzlePoint.y))) \
-            waterCenter=(\(String(format: "%.3f", waterPoint.x)),\(String(format: "%.3f", waterPoint.y))) \
-            waterRadius=(\(String(format: "%.3f", waterRadius.width)),\(String(format: "%.3f", waterRadius.height))) \
-            cleanMode=\(cleanModeEnabled) points=[\(pointsDescription)]
-            """
-        )
-    }
+//    private func logWetCleanMovement(nozzlePoint: CGPoint, waterPoint: CGPoint, waterRadius: CGSize) {
+//        guard currentStep == .wetClean else { return }
+//        let pointsDescription = cleanPoints.enumerated()
+//            .map { idx, p in
+//                "\(idx):(\(String(format: "%.3f", p.point.x)),\(String(format: "%.3f", p.point.y)))"
+//            }
+//            .joined(separator: " ")
+//    }
 }
