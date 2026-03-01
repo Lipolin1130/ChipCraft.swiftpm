@@ -71,7 +71,7 @@ enum ProcessStep: Int, CaseIterable, Hashable {
         case .wetClean: return "Long Press + Move"
         case .deposition: return "Swipe Up"
         case .lithography: return "Long Press"
-        case .etching: return "Drag"
+        case .etching: return "Swipe"
         case .ionImplantation: return "Multiple Taps"
         case .diffusion: return "Pinch Out"
         case .cmp: return "Scrub"

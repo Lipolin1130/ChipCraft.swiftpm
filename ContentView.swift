@@ -337,7 +337,7 @@ struct ContentView: View {
         case .lithography:
             return "Hold"
         case .etching:
-            return "Drag"
+            return "Swipe"
         case .ionImplantation:
             return "Tap"
         case .diffusion:

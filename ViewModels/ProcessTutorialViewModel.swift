@@ -29,6 +29,7 @@ final class ProcessTutorialViewModel: ObservableObject {
     private let wireBondBoardScaleY: CGFloat = 1.28
     private let wireBondPadOutset: CGFloat = 0.07
     private let wireBondZoomTarget: CGFloat = 2.3
+    private let cmpOuterEdgeThreshold: CGFloat = 0.46
 
     let totalRounds = 2
 
@@ -80,6 +81,7 @@ final class ProcessTutorialViewModel: ObservableObject {
     @Published var polishingHead = CGPoint(x: 0.5, y: 0.5)
     @Published var polishingAngle = 0.0
     @Published var cmpCoatingVisible = false
+    @Published private(set) var cmpReachedOuterEdge = false
 
     @Published var cpProbePoints: [CPProbePoint] = []
     @Published var cpProbeContact: CGPoint?
@@ -210,6 +212,7 @@ final class ProcessTutorialViewModel: ObservableObject {
 
         if cleanPoints[index].dwell >= cleanDwellRequired {
             cleanPoints[index].cleaned = true
+            SoundPlayer.shared.triggerHoldCompletedHaptic()
             cleanHoverIndex = nil
             cleanHoverLastTime = nil
             if cleanPoints.allSatisfy(\.cleaned) {
@@ -238,6 +241,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             if finalTestTargets[index].holdProgress >= 1.0 {
                 finalTestTargets[index].holdProgress = 1.0
                 finalTestTargets[index].completed = true
+                SoundPlayer.shared.triggerHoldCompletedHaptic()
             }
         }
 
@@ -271,9 +275,14 @@ final class ProcessTutorialViewModel: ObservableObject {
     func finalTestTouchesChanged(points: [CGPoint]) {
         guard currentStep == .finalTest else { return }
 
+        let previousActive = finalTestActiveIndices
         let newActive: Set<Int> = Set(
             points.compactMap { nearestIncompleteFinalTestTargetIndex(to: $0) }
         )
+        let startedTouches = newActive.subtracting(previousActive)
+        if !startedTouches.isEmpty {
+            SoundPlayer.shared.triggerHoldStartHaptic()
+        }
 
         let endedTouches = finalTestActiveIndices.subtracting(newActive)
         for index in endedTouches where finalTestTargets.indices.contains(index) {
@@ -291,10 +300,16 @@ final class ProcessTutorialViewModel: ObservableObject {
     }
 
     func wetCleanLongPressChanged() {
+        if !sprayActive {
+            SoundPlayer.shared.triggerHoldStartHaptic()
+        }
         sprayActive = true
     }
 
     func wetCleanLongPressActivated() {
+        if !cleanModeEnabled {
+            SoundPlayer.shared.triggerHoldCompletedHaptic()
+        }
         sprayActive = true
         cleanModeEnabled = true
         cleanHoverIndex = nil
@@ -355,6 +370,7 @@ final class ProcessTutorialViewModel: ObservableObject {
     func lithographyLongPressChanged() {
         guard currentStep == .lithography else { return }
         if !lithographyPressing {
+            SoundPlayer.shared.triggerHoldStartHaptic()
             lithographyPressStart = Date()
             lithographyHoldProgress = 0
             lithographyPatternOpacity = 0
@@ -383,6 +399,7 @@ final class ProcessTutorialViewModel: ObservableObject {
     func lithographyLongPressEnded() {
         guard currentStep == .lithography else { return }
         guard !completedSteps.contains(.lithography) else { return }
+        SoundPlayer.shared.triggerHoldCompletedHaptic()
         lithographyPressing = false
         lithographyPressStart = nil
         lithographyHoldProgress = 1
@@ -427,6 +444,9 @@ final class ProcessTutorialViewModel: ObservableObject {
         diffusionAmount = d
         edgeHeat = min(d * 1.2, 1)
         currentTemperature = Int(d * 1500)
+        if diffusionTargetRange.contains(currentTemperature) {
+            SoundPlayer.shared.triggerDiffusionInRangeHaptic()
+        }
     }
 
     func diffusionEnded() {
@@ -438,12 +458,19 @@ final class ProcessTutorialViewModel: ObservableObject {
     }
 
     func cmpDragChanged(translation: CGSize, point: CGPoint) {
+        guard isInsideWafer(point) else { return }
         polishingHead = point
+        if isNearWaferOuterEdge(point, threshold: cmpOuterEdgeThreshold) {
+            cmpReachedOuterEdge = true
+        }
         let movement = hypot(translation.width, translation.height)
         scrubDistance += movement * 0.04
         polishingAngle += Double(movement * 0.7)
+        if movement > 0.4 {
+            SoundPlayer.shared.triggerCMPScrubHaptic()
+        }
 
-        if scrubDistance > 260 {
+        if scrubDistance > 260 && cmpReachedOuterEdge {
             resetToMirrorSurface()
             cmpCoatingVisible = true
             markStepCompleted(.cmp)
@@ -608,6 +635,7 @@ final class ProcessTutorialViewModel: ObservableObject {
         scrubDistance = 0
         polishingHead = CGPoint(x: 0.5, y: 0.5)
         polishingAngle = 0
+        cmpReachedOuterEdge = false
         cmpCoatingVisible = false
 
         cpProbePoints = []
@@ -683,6 +711,7 @@ final class ProcessTutorialViewModel: ObservableObject {
             scrubDistance = 0
             polishingHead = CGPoint(x: 0.5, y: 0.5)
             polishingAngle = 0
+            cmpReachedOuterEdge = false
             cmpCoatingVisible = false
         case .cpTest:
             prepareCPTestPoints()
@@ -720,6 +749,7 @@ final class ProcessTutorialViewModel: ObservableObject {
         scrubDistance = 0
         polishingHead = CGPoint(x: 0.5, y: 0.5)
         polishingAngle = 0
+        cmpReachedOuterEdge = false
         // Keep cmpCoatingVisible and finalCircuitVisible to continue into round 2.
     }
 
@@ -915,6 +945,13 @@ final class ProcessTutorialViewModel: ObservableObject {
         let dx = point.x - 0.5
         let dy = point.y - 0.5
         return sqrt(dx * dx + dy * dy) <= 0.5
+    }
+
+    private func isNearWaferOuterEdge(_ point: CGPoint, threshold: CGFloat) -> Bool {
+        let dx = point.x - 0.5
+        let dy = point.y - 0.5
+        let radius = sqrt(dx * dx + dy * dy)
+        return radius >= threshold && radius <= 0.5
     }
 
     private func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat {

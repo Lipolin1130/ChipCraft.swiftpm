@@ -11,6 +11,9 @@ final class SoundPlayer {
     private var completePlayer: AVAudioPlayer?
     private var completeSystemSoundID: SystemSoundID = 0
     private var lastTypingHapticAt: CFTimeInterval = 0
+    private var lastHoldHapticAt: CFTimeInterval = 0
+    private var lastDiffusionInRangeHapticAt: CFTimeInterval = 0
+    private var lastCMPScrubHapticAt: CFTimeInterval = 0
 
     private init() {}
 
@@ -27,6 +30,39 @@ final class SoundPlayer {
         let feedback = UIImpactFeedbackGenerator(style: .soft)
         feedback.prepare()
         feedback.impactOccurred(intensity: 0.22)
+    }
+
+    func triggerHoldStartHaptic() {
+        let now = CACurrentMediaTime()
+        guard now - lastHoldHapticAt >= 0.08 else { return }
+        lastHoldHapticAt = now
+        let feedback = UIImpactFeedbackGenerator(style: .soft)
+        feedback.prepare()
+        feedback.impactOccurred(intensity: 0.24)
+    }
+
+    func triggerHoldCompletedHaptic() {
+        let feedback = UIImpactFeedbackGenerator(style: .light)
+        feedback.prepare()
+        feedback.impactOccurred(intensity: 0.4)
+    }
+
+    func triggerDiffusionInRangeHaptic() {
+        let now = CACurrentMediaTime()
+        guard now - lastDiffusionInRangeHapticAt >= 0.11 else { return }
+        lastDiffusionInRangeHapticAt = now
+        let feedback = UIImpactFeedbackGenerator(style: .soft)
+        feedback.prepare()
+        feedback.impactOccurred(intensity: 0.28)
+    }
+
+    func triggerCMPScrubHaptic() {
+        let now = CACurrentMediaTime()
+        guard now - lastCMPScrubHapticAt >= 0.028 else { return }
+        lastCMPScrubHapticAt = now
+        let feedback = UIImpactFeedbackGenerator(style: .rigid)
+        feedback.prepare()
+        feedback.impactOccurred(intensity: 0.23)
     }
 
     private func play(resource: String, fileExtension: String, player: inout AVAudioPlayer?) {
