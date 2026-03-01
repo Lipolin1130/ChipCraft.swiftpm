@@ -735,6 +735,9 @@ struct WaferStageView: View {
                 uppercase: uppercase,
                 lineLimit: lineLimit,
                 minimumScaleFactor: minimumScaleFactor,
+                onCharacterReveal: {
+                    SoundPlayer.shared.triggerTypingHaptic()
+                },
                 onFinished: onFinished
             )
         } else {

@@ -1,6 +1,7 @@
 import AudioToolbox
 import AVFoundation
 import Foundation
+import QuartzCore
 import UIKit
 
 @MainActor
@@ -9,6 +10,7 @@ final class SoundPlayer {
 
     private var completePlayer: AVAudioPlayer?
     private var completeSystemSoundID: SystemSoundID = 0
+    private var lastTypingHapticAt: CFTimeInterval = 0
 
     private init() {}
 
@@ -16,6 +18,15 @@ final class SoundPlayer {
         configureAudioSessionIfNeeded()
         play(resource: "complete", fileExtension: "m4a", player: &completePlayer)
         triggerCompletionHaptic()
+    }
+
+    func triggerTypingHaptic() {
+        let now = CACurrentMediaTime()
+        guard now - lastTypingHapticAt >= 0.035 else { return }
+        lastTypingHapticAt = now
+        let feedback = UIImpactFeedbackGenerator(style: .soft)
+        feedback.prepare()
+        feedback.impactOccurred(intensity: 0.22)
     }
 
     private func play(resource: String, fileExtension: String, player: inout AVAudioPlayer?) {

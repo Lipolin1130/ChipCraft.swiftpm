@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var showHome = true
     @State private var showBlueprintPage = false
     @State private var stageIntro: StageIntro?
+    @State private var stepDeepDive: ProcessStep?
 
     var body: some View {
         GeometryReader { geo in
@@ -50,6 +51,15 @@ struct ContentView: View {
                         .transition(.opacity.combined(with: .scale(scale: 0.98)))
                         .padding(.horizontal, 20)
                         .padding(.vertical, 16)
+                } else if let stepDeepDive {
+                    StepDeepDiveCardView(step: stepDeepDive) {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            self.stepDeepDive = nil
+                        }
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 16)
                 } else {
                     VStack(spacing: 18) {
                         if viewModel.tutorialCompleted {
@@ -98,7 +108,7 @@ struct ContentView: View {
                 }
             }
             .onReceive(diffusionTicker) { _ in
-                guard !showHome && !showBlueprintPage && stageIntro == nil else { return }
+                guard !showHome && !showBlueprintPage && stageIntro == nil && stepDeepDive == nil else { return }
                 viewModel.handleDiffusionTick()
                 viewModel.handleWetCleanTick()
                 viewModel.handleIonTick()
@@ -111,13 +121,14 @@ struct ContentView: View {
             .animation(.easeInOut(duration: 0.35), value: showHome)
             .animation(.easeInOut(duration: 0.35), value: showBlueprintPage)
             .animation(.easeInOut(duration: 0.35), value: stageIntro)
+            .animation(.easeInOut(duration: 0.35), value: stepDeepDive)
             .overlay {
-                if viewModel.showChipNamePrompt && !viewModel.tutorialCompleted && !showHome && !showBlueprintPage && stageIntro == nil {
+                if viewModel.showChipNamePrompt && !viewModel.tutorialCompleted && !showHome && !showBlueprintPage && stageIntro == nil && stepDeepDive == nil {
                     chipNamePromptOverlay
                 }
             }
             .overlay {
-                if viewModel.showStepIntroCard && !viewModel.tutorialCompleted && !showHome && !showBlueprintPage && stageIntro == nil {
+                if viewModel.showStepIntroCard && !viewModel.tutorialCompleted && !showHome && !showBlueprintPage && stageIntro == nil && stepDeepDive == nil {
                     stepIntroOverlay
                 }
             }
@@ -135,7 +146,7 @@ struct ContentView: View {
                 }
             }
             .onChange(of: viewModel.phase) { phase in
-                guard !showHome, !showBlueprintPage, !viewModel.tutorialCompleted else { return }
+                guard !showHome, !showBlueprintPage, !viewModel.tutorialCompleted, stepDeepDive == nil else { return }
                 if phase == .packaging {
                     stageIntro = .packaging
                 }
@@ -182,9 +193,6 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(viewModel.phase.title)
                     .font(.headline)
-                Text(statusSubtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -197,6 +205,17 @@ struct ContentView: View {
                 Text(viewModel.currentStep.description)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+
+                HStack {
+                    Spacer()
+                    Button("More...") {
+                        withAnimation(.easeInOut(duration: 0.28)) {
+                            stepDeepDive = viewModel.currentStep
+                        }
+                    }
+                    .font(.caption.weight(.semibold))
+                    .buttonStyle(.bordered)
+                }
             }
             .id(viewModel.currentStep)
             .transition(
@@ -206,7 +225,7 @@ struct ContentView: View {
                 )
             )
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 140, alignment: .leading)
         .padding(14)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .animation(.easeInOut(duration: 0.28), value: viewModel.currentStep)
@@ -417,19 +436,6 @@ struct ContentView: View {
                     .scaleEffect(hintAnimate ? 1.2 : 0.82)
             }
         }
-    }
-
-    private var statusSubtitle: String {
-        switch viewModel.phase {
-        case .wafer:
-            return "Cycle \(viewModel.currentRound) · Step \(viewModel.currentStepOrderInPhase) of \(viewModel.phaseStepCount)"
-        case .packaging:
-                if viewModel.tutorialCompleted {
-                    return "Packaging & Testing Completed"
-                }
-            
-                return "Packaging Phase · Step \(viewModel.currentStepOrderInPhase) of \(viewModel.phaseStepCount)"
-            }
     }
 
     private var chipNamePromptOverlay: some View {

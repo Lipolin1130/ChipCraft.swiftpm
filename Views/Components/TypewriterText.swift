@@ -9,10 +9,12 @@ struct TypewriterText: View {
     let uppercase: Bool
     let lineLimit: Int?
     let minimumScaleFactor: CGFloat?
+    let onCharacterReveal: (() -> Void)?
     let onFinished: (() -> Void)?
 
     @State private var animationStart = Date()
     @State private var didNotifyFinish = false
+    @State private var lastRenderedCount = 0
 
     init(
         _ text: String,
@@ -23,6 +25,7 @@ struct TypewriterText: View {
         uppercase: Bool = false,
         lineLimit: Int? = nil,
         minimumScaleFactor: CGFloat? = nil,
+        onCharacterReveal: (() -> Void)? = nil,
         onFinished: (() -> Void)? = nil
     ) {
         self.text = text
@@ -33,6 +36,7 @@ struct TypewriterText: View {
         self.uppercase = uppercase
         self.lineLimit = lineLimit
         self.minimumScaleFactor = minimumScaleFactor
+        self.onCharacterReveal = onCharacterReveal
         self.onFinished = onFinished
     }
 
@@ -54,6 +58,17 @@ struct TypewriterText: View {
                 .fontWeight(weight)
                 .lineLimit(lineLimit)
                 .minimumScaleFactor(minimumScaleFactor ?? 1.0)
+                .onChange(of: count) { newCount in
+                    guard newCount > lastRenderedCount else {
+                        lastRenderedCount = newCount
+                        return
+                    }
+                    let delta = newCount - lastRenderedCount
+                    for _ in 0..<delta {
+                        onCharacterReveal?()
+                    }
+                    lastRenderedCount = newCount
+                }
                 .onChange(of: finishedNow) { done in
                     guard done else { return }
                     guard !didNotifyFinish else { return }
@@ -64,10 +79,12 @@ struct TypewriterText: View {
         .onAppear {
             animationStart = Date()
             didNotifyFinish = false
+            lastRenderedCount = 0
         }
         .onChange(of: text) { _ in
             animationStart = Date()
             didNotifyFinish = false
+            lastRenderedCount = 0
         }
     }
 }
