@@ -15,6 +15,7 @@ enum TutorialTiming {
     static let ionMissLifetime: TimeInterval = 0.35
 
     // Step 6: Diffusion (normalized progress per second)
+    static let diffusionTargetRangeCelsius: ClosedRange<Int> = 900...1200
     static let diffusionProgressIncreasePerSecond: Double = 0.20
     static let diffusionProgressDecreasePerSecond: Double = 0.15
 

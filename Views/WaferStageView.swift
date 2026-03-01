@@ -378,11 +378,30 @@ struct WaferStageView: View {
     }
 
     private var thermometerView: some View {
-        let inRange = (900...1200).contains(viewModel.currentTemperature)
-        let tone: Color = inRange ? .green : .red
+        let targetRange = TutorialTiming.diffusionTargetRangeCelsius
+        let minC = targetRange.lowerBound
+        let maxC = targetRange.upperBound
+        enum ThermalState {
+            case below
+            case inRange
+            case above
+        }
+
+        let state: ThermalState = {
+            if viewModel.currentTemperature < minC { return .below }
+            if viewModel.currentTemperature > maxC { return .above }
+            return .inRange
+        }()
+        let tone: Color = {
+            switch state {
+            case .below: return .blue
+            case .inRange: return .green
+            case .above: return .red
+            }
+        }()
         let fahrenheit = Int((Double(viewModel.currentTemperature) * 9.0 / 5.0).rounded() + 32.0)
-        let minF = Int((900.0 * 9.0 / 5.0).rounded() + 32.0)
-        let maxF = Int((1200.0 * 9.0 / 5.0).rounded() + 32.0)
+        let minF = Int((Double(minC) * 9.0 / 5.0).rounded() + 32.0)
+        let maxF = Int((Double(maxC) * 9.0 / 5.0).rounded() + 32.0)
 
         return VStack(alignment: .leading, spacing: 6) {
             Image(systemName: "thermometer.medium")
@@ -391,7 +410,7 @@ struct WaferStageView: View {
             Text("\(fahrenheit)\u{00B0}F")
                 .font(.system(.title3, design: .monospaced).weight(.bold))
                 .foregroundStyle(tone)
-            Text("Range: \(minF)~\(maxF)\u{00B0}F")
+            Text("Target: \(minF)~\(maxF)\u{00B0}F")
                 .font(.caption2)
                 .foregroundStyle(tone.opacity(0.9))
             Text("Progress: \(Int(viewModel.diffusionProgress * 100))%")
