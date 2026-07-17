@@ -52,9 +52,9 @@ enum StageIntro: Equatable {
     var body: String {
         switch self {
         case .manufacturing:
-            return "This is a process of \"nanometer-scale sculpting\" performed on a silicon wafer.\n\n Through thousands of cycles involving optical, chemical, and physical processes, we construct complex 3D structures composed of billions of microscopic switches-known as transistors-onto a once-flat silicon surface."
+            return "This is a process of \"nanometer-scale sculpting\" performed on a silicon wafer.\n\nThrough thousands of cycles involving optical, chemical, and physical processes, we construct complex 3D structures composed of billions of microscopic switches-known as transistors-onto a once-flat silicon surface."
         case .packaging:
-            return "While a fabricated wafer is functional, it is extremely fragile and cannot directly interface with electronic devices.\n\n The Packaging and Testing phase is responsible for dicing the wafer into individual dies, encasing them in protective housings with functional leads, and ensuring each chip operates flawlessly under rigorous environmental conditions before shipment."
+            return "While a fabricated wafer is functional, it is extremely fragile and cannot directly interface with electronic devices.\n\nThe Packaging and Testing phase is responsible for dicing the wafer into individual dies, encasing them in protective housings with functional leads, and ensuring each chip operates flawlessly under rigorous environmental conditions before shipment."
         }
     }
 }
@@ -96,7 +96,7 @@ struct BlueprintIntroCardView: View {
                 .foregroundStyle(.black)
                 .shadow(color: .black.opacity(0.2), radius: 3)
 
-            Text("The architectural design is complete.\n\n Billions of circuit paths have been mapped onto the digital layout.\n\n Now, entering the Lab to bring this blueprint to life on a silicon wafer.")
+            Text("The architectural design is complete.\n\n Billions of circuit paths have been mapped onto the digital layout.\n\nNow, entering the Lab to bring this blueprint to life on a silicon wafer.")
                 .font(.body)
                 .foregroundStyle(.black)
                 .lineSpacing(3)
@@ -234,7 +234,7 @@ struct StepDeepDiveContent {
                 title: step.title,
                 overview: step.description,
                 technicalTitle1: "The Particle Accelerator",
-                technicalBody1: "An ion implanter acts like a precise particle accelerator.\n\n It ionizes a source gas (like Boron or Phosphorus), accelerates the ions to incredible speeds, and beams them into specific areas of the wafer.",
+                technicalBody1: "An ion implanter acts like a precise particle accelerator.\n\nIt ionizes a source gas (like Boron or Phosphorus), accelerates the ions to incredible speeds, and beams them into specific areas of the wafer.",
                 technicalTitle2: "Depth Control",
                 technicalBody2: "By adjusting the acceleration voltage, engineers can control exactly how deep the ions penetrate the silicon, down to a few nanometers."
             )
@@ -243,9 +243,9 @@ struct StepDeepDiveContent {
                 title: step.title,
                 overview: step.description,
                 technicalTitle1: "Thermal Activation",
-                technicalBody1: "High temperatures (often over 1,000°C) give atoms enough energy to move from areas of high concentration to low concentration, a process known as \"Drive-in.\"",
+                technicalBody1: "High temperatures (often over 1,832°F) give atoms enough energy to move from areas of high concentration to low concentration, a process known as \"Drive-in.\"",
                 technicalTitle2: "Annealing",
-                technicalBody2: "This step also \"heals\" the silicon.\n\n The intense heat allows the silicon atoms to rearrange themselves back into a perfect crystal lattice after being bombarded by ions."
+                technicalBody2: "This step also \"heals\" the silicon.\n\nThe intense heat allows the silicon atoms to rearrange themselves back into a perfect crystal lattice after being bombarded by ions."
             )
         case .cmp:
             return StepDeepDiveContent(

@@ -48,7 +48,7 @@ enum ProcessStep: Int, CaseIterable, Hashable {
         case .ionImplantation:
             return "Ionizes dopant atoms (such as boron or phosphorus) and accelerates them using a high-voltage electric field, shooting them into the silicon lattice like bullets."
         case .diffusion:
-            return "Occurs within high-temperature furnace tubes ranging from 800°C to 1200°C, allowing implanted ions to move to their correct positions and bond with silicon atoms."
+            return "Occurs within high-temperature furnace tubes ranging from 1652°F to 2192°F, allowing implanted ions to move to their correct positions and bond with silicon atoms."
         case .cmp:
             return "Utilizes the chemical reaction of slurry combined with the mechanical friction of a polishing head to grind uneven surfaces flat."
         case .cpTest:
