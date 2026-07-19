@@ -1832,19 +1832,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Long Press 3 Points"
+            "value": "Press and Hold with 3 Fingers"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "3点を長押し"
+            "value": "3本指で長押し"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "長按 3 個接點"
+            "value": "使用三指同時長按"
           }
         }
       }
@@ -1854,19 +1854,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hold"
+            "value": "3-Finger Hold"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "長押し"
+            "value": "3本指で長押し"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "長按"
+            "value": "三指長按"
           }
         }
       }

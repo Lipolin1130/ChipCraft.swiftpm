@@ -408,10 +408,31 @@ struct ContentView: View {
             }
         case .finalTest:
             ZStack {
-                Image(systemName: "hand.tap.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.blue)
-                    .scaleEffect(hintAnimate ? 1.2 : 0.82)
+                HStack(spacing: 5) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        Circle()
+                            .fill(Color.blue)
+                            .frame(width: 8, height: 8)
+                            .overlay {
+                                Circle()
+                                    .stroke(Color.white.opacity(0.55), lineWidth: 1)
+                            }
+                    }
+                }
+                .offset(y: hintAnimate ? 2 : -5)
+
+                HStack(spacing: 5) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        Circle()
+                            .fill(Color.orange.opacity(hintAnimate ? 0.28 : 0))
+                            .overlay {
+                                Circle()
+                                    .stroke(Color.orange.opacity(hintAnimate ? 0.95 : 0.25), lineWidth: 1.5)
+                            }
+                            .frame(width: 9, height: 9)
+                    }
+                }
+                .offset(y: 10)
             }
         }
     }
@@ -520,6 +541,18 @@ struct ContentView: View {
                     }
                     try? await Task.sleep(for: .milliseconds(Int(edgeDurationMs)))
                 }
+                continue
+            }
+
+            if viewModel.currentStep == .finalTest {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    hintAnimate = true
+                }
+                try? await Task.sleep(for: .milliseconds(900))
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    hintAnimate = false
+                }
+                try? await Task.sleep(for: .milliseconds(500))
                 continue
             }
 

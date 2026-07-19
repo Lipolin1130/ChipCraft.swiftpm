@@ -19,6 +19,7 @@ final class ProcessTutorialViewModel: ObservableObject {
     private let lithographyRequiredPressDuration: TimeInterval = TutorialTiming.lithographyPressDuration
     private let finalTestTargetHoldRequired: TimeInterval = TutorialTiming.finalTestPerPointHoldDuration
     private let finalTestTargetHitRadius: CGFloat = 0.1
+    private let finalTestRequiredTouchCount = 3
     private let dicingLineHitTolerance: CGFloat = 0.05
     private let dicingEdgeCoverageThreshold: CGFloat = 0.75
     private let dicingMaxFailedAttempts = 4
@@ -275,9 +276,14 @@ final class ProcessTutorialViewModel: ObservableObject {
         guard currentStep == .finalTest else { return }
 
         let previousActive = finalTestActiveIndices
-        let newActive: Set<Int> = Set(
+        let touchedIndices: Set<Int> = Set(
             points.compactMap { nearestIncompleteFinalTestTargetIndex(to: $0) }
         )
+        let requiredIndices = Set(finalTestTargets.indices)
+        let isValidThreeFingerHold = points.count == finalTestRequiredTouchCount
+            && requiredIndices.count == finalTestRequiredTouchCount
+            && touchedIndices == requiredIndices
+        let newActive = isValidThreeFingerHold ? requiredIndices : []
         let startedTouches = newActive.subtracting(previousActive)
         if !startedTouches.isEmpty {
             SoundPlayer.shared.triggerHoldStartHaptic()
@@ -286,7 +292,7 @@ final class ProcessTutorialViewModel: ObservableObject {
         let endedTouches = finalTestActiveIndices.subtracting(newActive)
         for index in endedTouches where finalTestTargets.indices.contains(index) {
             if !finalTestTargets[index].completed {
-                // Must hold continuously; releasing before completion resets that target.
+                // All three contacts must remain held continuously until the test completes.
                 finalTestTargets[index].holdProgress = 0
             }
         }
@@ -574,6 +580,8 @@ final class ProcessTutorialViewModel: ObservableObject {
 
     func moldingTap() {
         guard currentStep == .molding else { return }
+        guard chipCustomName.isEmpty else { return }
+        guard !showChipNamePrompt else { return }
         moldingApplied = true
         packagingFilmVisible = true
         showChipNamePrompt = true
