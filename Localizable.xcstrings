@@ -1,0 +1,3020 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "language.picker.label": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言"
+          }
+        }
+      }
+    },
+    "language.picker.accessibility_label": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose app language"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリの言語を選択"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇 App 語言"
+          }
+        }
+      }
+    },
+    "button.start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スタート"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始"
+          }
+        }
+      }
+    },
+    "button.understand": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got it"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "わかりました"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知道了"
+          }
+        }
+      }
+    },
+    "button.more": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learn More"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳しく見る"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深入了解"
+          }
+        }
+      }
+    },
+    "button.confirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "決定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認"
+          }
+        }
+      }
+    },
+    "button.back_home": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Home"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームに戻る"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回首頁"
+          }
+        }
+      }
+    },
+    "chip_name.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give this chip a name"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このチップに名前を付けよう"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為這顆晶片命名"
+          }
+        }
+      }
+    },
+    "chip_name.placeholder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter Chip Model"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チップモデルを入力"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入晶片型號"
+          }
+        }
+      }
+    },
+    "ending.congratulations": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Congratulations"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おめでとうございます"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恭喜完成"
+          }
+        }
+      }
+    },
+    "blueprint.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Ready: Design Blueprint Loaded"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム準備完了：設計図を読み込みました"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統就緒：設計藍圖已載入"
+          }
+        }
+      }
+    },
+    "blueprint.body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The architectural design is complete.\n\nBillions of circuit connections have been arranged in the digital layout.\n\nNow, enter the lab and turn this blueprint into physical structures on a silicon wafer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チップの回路設計が完了しました。\n\n数十億本の回路接続がデジタルレイアウト上に配置されています。\n\nラボに入り、この設計図をシリコンウェハ上の構造へ変えていきましょう。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶片架構設計已完成。\n\n數十億條電路連線已完成數位佈局。\n\n現在，進入實驗室，將這份藍圖製作成矽晶圓上的實體結構。"
+          }
+        }
+      }
+    },
+    "deep_dive.overview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概要"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概覽"
+          }
+        }
+      }
+    },
+    "phase.manufacturing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manufacturing"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前工程（Manufacturing）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶圓製造（Manufacturing）"
+          }
+        }
+      }
+    },
+    "phase.packaging_testing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packaging & Testing"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パッケージング・テスト（Packaging & Testing）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封裝與測試（Packaging & Testing）"
+          }
+        }
+      }
+    },
+    "progress.manufacturing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manufacturing"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前工程"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶圓製造"
+          }
+        }
+      }
+    },
+    "progress.packaging": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packaging"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "後工程"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封裝測試"
+          }
+        }
+      }
+    },
+    "wafer.euv_light": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EUV Light"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EUV 光"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EUV 光源"
+          }
+        }
+      }
+    },
+    "thermometer.value_format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d°F"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d°C"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d°C"
+          }
+        }
+      }
+    },
+    "thermometer.target_format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target: %d~%d°F"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標：%d～%d°C"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標：%d～%d°C"
+          }
+        }
+      }
+    },
+    "progress.percent_format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress: %d%%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進捗：%d%%"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進度：%d%%"
+          }
+        }
+      }
+    },
+    "result.pass": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pass"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合格"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合格"
+          }
+        }
+      }
+    },
+    "result.fail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不合格"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不合格"
+          }
+        }
+      }
+    },
+    "result.pass_uppercase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PASS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合格"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合格"
+          }
+        }
+      }
+    },
+    "step_intro.gesture_format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesture: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作：%@"
+          }
+        }
+      }
+    },
+    "step_intro.scale.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scale vs. Simulation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実際の規模とシミュレーション"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "實際規模與模擬"
+          }
+        }
+      }
+    },
+    "step_intro.scale.body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A real semiconductor fab may use hundreds or thousands of tightly controlled process steps to build a chip layer by layer. This simulation condenses that work into two representative manufacturing rounds."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実際の半導体工場では、厳密に制御された数百から数千もの工程を重ね、チップを一層ずつ作ります。このシミュレーションでは、その流れを代表的な2回の製造ラウンドにまとめています。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "真實的半導體晶圓廠會運用數百甚至數千道精密控制的製程，逐層製作晶片。這套模擬將完整流程濃縮為兩個具代表性的製造回合。"
+          }
+        }
+      }
+    },
+    "stage.manufacturing.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manufacturing"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前工程（Manufacturing）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶圓製造（Manufacturing）"
+          }
+        }
+      }
+    },
+    "stage.manufacturing.subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turning a digital layout into physical devices and interconnects."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デジタルレイアウトを素子と配線の実構造へ変換します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將數位佈局製作成實體元件與金屬互連。"
+          }
+        }
+      }
+    },
+    "stage.manufacturing.body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chip fabrication builds patterned layers on a silicon wafer.\n\nRepeated deposition, lithography, etching, implantation, thermal processing, and planarization steps create the transistors and interconnects that form an integrated circuit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チップ製造では、シリコンウェハ上にパターン化した層を積み重ねます。\n\n成膜、リソグラフィ、エッチング、イオン注入、熱処理、平坦化を繰り返し、集積回路を構成するトランジスタ（transistor）と配線を形成します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶片製造會在矽晶圓上逐層建立圖案化結構。\n\n透過反覆進行薄膜沉積、微影、蝕刻、離子植入、熱處理與平坦化，逐步形成積體電路中的電晶體（transistor）與金屬互連。"
+          }
+        }
+      }
+    },
+    "stage.packaging.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packaging & Testing"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パッケージング・テスト（Packaging & Testing）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封裝與測試（Packaging & Testing）"
+          }
+        }
+      }
+    },
+    "stage.packaging.subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protecting the die, providing external connections, and verifying performance."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイを保護し、外部接続を設け、機能と性能を検証します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保護晶粒、提供外部連接，並驗證功能與效能。"
+          }
+        }
+      }
+    },
+    "stage.packaging.body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fabricated wafer contains completed circuitry, but the individual dies are still fragile and lack practical external connections.\n\nBack-end manufacturing separates the wafer into dies, mounts and connects known-good dies in packages, protects them with encapsulation, and electrically tests the finished chips before shipment."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前工程を終えたウェハには回路が形成されていますが、個々のダイ（die）は壊れやすく、実用的な外部接続もまだありません。\n\n後工程ではウェハをダイに分割し、良品ダイをパッケージへ実装・接続して封止し、出荷前に完成チップを電気的に試験します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成前段製造的晶圓已包含完整電路，但個別晶粒（die）仍很脆弱，也尚未具備實用的外部連接。\n\n後段製程會將晶圓分割成晶粒，挑選良品進行黏晶、電氣連接與封裝保護，最後在出貨前測試成品晶片。"
+          }
+        }
+      }
+    },
+    "process.wet_clean.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Wet Clean"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Wet Clean"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Wet Clean"
+          }
+        }
+      }
+    },
+    "process.wet_clean.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses ultrapure water and process-specific chemistries to remove particles, organic residues, and metallic or ionic contamination without damaging wafer structures."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "超純水と汚染物に応じた洗浄液を使い、ウェハ構造への損傷を抑えながら、微粒子、有機残留物、金属・イオン汚染を除去します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用超純水與依污染物調整的清洗藥液，在盡量不損傷晶圓結構的前提下，去除微粒、有機殘留物及金屬或離子污染。"
+          }
+        }
+      }
+    },
+    "process.wet_clean.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long Press + Move"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長押ししながら移動"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長按並移動"
+          }
+        }
+      }
+    },
+    "process.wet_clean.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長押し"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長按"
+          }
+        }
+      }
+    },
+    "process.deposition.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Deposition"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Deposition"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Deposition"
+          }
+        }
+      }
+    },
+    "process.deposition.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forms thin insulating, semiconducting, or conducting films on the wafer using processes such as Physical Vapor Deposition (PVD), Chemical Vapor Deposition (CVD), and Atomic Layer Deposition (ALD)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理気相成長（PVD）、化学気相成長（CVD）、原子層堆積（ALD）などを用いて、ウェハ上に絶縁膜、半導体膜、導電膜を形成します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用物理氣相沉積（PVD）、化學氣相沉積（CVD）或原子層沉積（ALD）等方法，在晶圓上形成絕緣、半導體或導電薄膜。"
+          }
+        }
+      }
+    },
+    "process.deposition.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe Up"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上にスワイプ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向上滑動"
+          }
+        }
+      }
+    },
+    "process.deposition.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe Up"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上へスワイプ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上滑"
+          }
+        }
+      }
+    },
+    "process.lithography.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Lithography"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Lithography"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Lithography"
+          }
+        }
+      }
+    },
+    "process.lithography.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfers a reticle pattern onto photoresist on the wafer. Advanced layers may use Extreme Ultraviolet (EUV) light with a wavelength of 13.5 nm."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レチクル（reticle）のパターンをウェハ上のフォトレジスト（photoresist）へ転写します。先端工程の重要層では、波長13.5 nmの極端紫外線（EUV）が使われます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將光罩（reticle）上的圖案轉印至晶圓表面的光阻（photoresist）；先進製程的關鍵層可使用波長 13.5 nm 的極紫外光（EUV）。"
+          }
+        }
+      }
+    },
+    "process.lithography.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long Press"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長押し"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長按"
+          }
+        }
+      }
+    },
+    "process.lithography.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長押し"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長按"
+          }
+        }
+      }
+    },
+    "process.etching.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Etching"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Etching"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Etching"
+          }
+        }
+      }
+    },
+    "process.etching.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selectively removes exposed material after lithography. Plasma-based dry etching enables directional profiles, while wet etching uses liquid chemistry."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リソグラフィ後に露出した材料を選択的に除去します。プラズマを用いるドライエッチング（Dry Etching）は方向性のある形状を作り、ウェットエッチング（Wet Etching）は薬液を使用します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在微影後選擇性移除露出的材料。電漿乾式蝕刻（Dry Etching）可形成方向性結構；濕式蝕刻（Wet Etching）則使用液態藥液。"
+          }
+        }
+      }
+    },
+    "process.etching.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スワイプ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑動"
+          }
+        }
+      }
+    },
+    "process.etching.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スワイプ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑動"
+          }
+        }
+      }
+    },
+    "process.ion_implantation.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5. Ion Implantation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5. Ion Implantation"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5. Ion Implantation"
+          }
+        }
+      }
+    },
+    "process.ion_implantation.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accelerates dopant ions, such as boron or phosphorus species, into selected wafer regions to modify the electrical properties of the silicon."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホウ素やリンなどのドーパントイオンを加速してウェハの指定領域へ注入し、シリコンの電気特性を変化させます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將硼或磷等摻雜離子加速並植入晶圓指定區域，以改變矽的電氣特性。"
+          }
+        }
+      }
+    },
+    "process.ion_implantation.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multiple Taps"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複数回タップ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續點按"
+          }
+        }
+      }
+    },
+    "process.ion_implantation.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按"
+          }
+        }
+      }
+    },
+    "process.diffusion.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6. Diffusion"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6. Diffusion"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6. Diffusion"
+          }
+        }
+      }
+    },
+    "process.diffusion.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High-temperature thermal processing diffuses and electrically activates dopants while annealing implantation damage. This simulation uses a target range of 1652°F to 2192°F; production recipes vary by device and process."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高温の熱処理によりドーパントを拡散・電気的に活性化し、同時にイオン注入で生じた結晶損傷をアニールします。このシミュレーションの目標範囲は900°C～1200°Cで、実際の条件はデバイスと工程によって異なります。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高溫熱處理會使摻雜原子擴散並完成電性活化，同時修復離子植入造成的晶格損傷。本模擬的目標範圍為 900°C 至 1200°C；實際配方會依元件與製程而異。"
+          }
+        }
+      }
+    },
+    "process.diffusion.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch Out"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピンチアウト"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向外捏合"
+          }
+        }
+      }
+    },
+    "process.diffusion.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch Out"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピンチアウト"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向外捏合"
+          }
+        }
+      }
+    },
+    "process.cmp.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7. CMP (Chemical-Mechanical Planarization)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7. CMP (Chemical-Mechanical Planarization)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7. CMP (Chemical-Mechanical Planarization)"
+          }
+        }
+      }
+    },
+    "process.cmp.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combines a chemically active slurry, abrasives, pressure, and a polishing pad to remove surface topography and prepare a flatter wafer for later layers."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "化学反応性を持つスラリー（slurry）、砥粒、圧力、研磨パッドを組み合わせて表面の凹凸を除去し、後続層の形成に適した平坦な面を作ります。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結合具化學活性的研磨液（slurry）、磨粒、壓力與研磨墊，移除表面高低差，讓晶圓更平坦以利後續製程。"
+          }
+        }
+      }
+    },
+    "process.cmp.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrub"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こする"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來回刷磨"
+          }
+        }
+      }
+    },
+    "process.cmp.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrub"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こする"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷磨"
+          }
+        }
+      }
+    },
+    "process.cp_test.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. CP Test (Chip Probing)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. CP Test (Chip Probing)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. CP Test (Chip Probing)"
+          }
+        }
+      }
+    },
+    "process.cp_test.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A wafer prober and tester electrically check each die while it is still on the wafer, recording results in a wafer map for later sorting."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウェハプローバとテスタで、ダイがウェハ上にある段階に電気試験を行い、結果をウェハマップへ記録して後の選別に使います。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶圓探針台與測試機會在晶粒仍位於晶圓上時逐顆進行電性測試，並將結果記錄於晶圓圖，供後續分類。"
+          }
+        }
+      }
+    },
+    "process.cp_test.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按"
+          }
+        }
+      }
+    },
+    "process.cp_test.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按"
+          }
+        }
+      }
+    },
+    "process.dicing.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Dicing"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Dicing"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Dicing"
+          }
+        }
+      }
+    },
+    "process.dicing.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separates the wafer into individual dies along designated streets using a diamond blade or a laser process. Blade sawing commonly uses water for cooling and debris removal."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所定のダイシングストリートに沿って、ダイヤモンドブレードまたはレーザー工程でウェハを個々のダイへ分割します。ブレード切断では通常、水で冷却しながら切りくずを除去します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿預留切割道使用鑽石鋸片或雷射製程，將晶圓分割成個別晶粒。鋸片切割通常會以水冷卻並帶走碎屑。"
+          }
+        }
+      }
+    },
+    "process.dicing.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw Line"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "線を描く"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "畫線"
+          }
+        }
+      }
+    },
+    "process.dicing.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描く"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "畫線"
+          }
+        }
+      }
+    },
+    "process.die_attach.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Die Attach"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Die Attach"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Die Attach"
+          }
+        }
+      }
+    },
+    "process.die_attach.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mounts a known-good die onto a leadframe or package substrate using an adhesive, solder, or eutectic material selected for the package design."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パッケージ設計に応じた接着剤、はんだ、共晶材料を使い、良品ダイをリードフレームまたはパッケージ基板へ固定します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依封裝設計選用黏著劑、銲料或共晶材料，將已確認良好的晶粒固定於導線架或封裝基板上。"
+          }
+        }
+      }
+    },
+    "process.die_attach.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖曳"
+          }
+        }
+      }
+    },
+    "process.die_attach.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖曳"
+          }
+        }
+      }
+    },
+    "process.wire_bond.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Wire Bonding"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Wire Bonding"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Wire Bonding"
+          }
+        }
+      }
+    },
+    "process.wire_bond.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creates electrical connections between die bond pads and package terminals using fine gold, copper, or aluminum wires. The bonding method may combine force, ultrasonic energy, and heat."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金・銅・アルミニウムの細線で、ダイ上のボンディングパッドとパッケージ端子を電気的に接続します。方式に応じて、荷重、超音波、熱を組み合わせます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用金、銅或鋁製細線，連接晶粒上的接合墊與封裝端子。接合方式可依製程結合壓力、超音波能量與熱。"
+          }
+        }
+      }
+    },
+    "process.wire_bond.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Pads"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パッドをタップ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按接點"
+          }
+        }
+      }
+    },
+    "process.wire_bond.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按"
+          }
+        }
+      }
+    },
+    "process.molding.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5. Molding"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5. Molding"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5. Molding"
+          }
+        }
+      }
+    },
+    "process.molding.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encapsulates the die and interconnects in a protective molding compound. Product identification is typically added in a later marking step."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モールド材料でダイと内部接続を封止し、機械的・環境的に保護します。製品識別情報は通常、後続のマーキング工程で付加します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用模封材料包覆晶粒與內部連接結構，提供機械與環境保護；產品識別資訊通常在後續標記步驟加入。"
+          }
+        }
+      }
+    },
+    "process.molding.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按"
+          }
+        }
+      }
+    },
+    "process.molding.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按"
+          }
+        }
+      }
+    },
+    "process.final_test.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6. Final Test"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6. Final Test"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6. Final Test"
+          }
+        }
+      }
+    },
+    "process.final_test.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automated test equipment checks packaged chips for functionality and specified electrical performance. Some products also receive additional stress or reliability screening."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動試験装置で、パッケージ完成後のチップが正常に動作し、規定の電気性能を満たすか確認します。製品によっては追加のストレス試験や信頼性スクリーニングも行います。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動測試設備會檢查封裝完成的晶片是否功能正常，並確認指定的電氣效能；部分產品還會接受額外的壓力或可靠度篩選。"
+          }
+        }
+      }
+    },
+    "process.final_test.gesture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long Press 3 Points"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3点を長押し"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長按 3 個接點"
+          }
+        }
+      }
+    },
+    "process.final_test.gesture_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長押し"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長按"
+          }
+        }
+      }
+    },
+    "deep_dive.wet_clean.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RCA Clean Chemistry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RCA洗浄液（RCA Clean Chemistry）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RCA 清洗藥液（RCA Clean Chemistry）"
+          }
+        }
+      }
+    },
+    "deep_dive.wet_clean.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A common RCA clean uses SC-1—deionized water, ammonium hydroxide, and hydrogen peroxide—to remove particles and organic residue. SC-2 uses deionized water, hydrochloric acid, and hydrogen peroxide to target metallic contamination."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代表的なRCA洗浄では、SC-1（脱イオン水・水酸化アンモニウム・過酸化水素）で微粒子と有機残留物を除去します。SC-2（脱イオン水・塩酸・過酸化水素）は金属汚染の除去を目的とします。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常見的 RCA 清洗中，SC-1 由去離子水、氫氧化銨與過氧化氫組成，主要去除微粒和有機殘留物；SC-2 則使用去離子水、鹽酸與過氧化氫，著重去除金屬污染。"
+          }
+        }
+      }
+    },
+    "deep_dive.wet_clean.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surface Protection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表面保護（Surface Protection）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表面保護（Surface Protection）"
+          }
+        }
+      }
+    },
+    "deep_dive.wet_clean.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleaning must remove contamination while limiting material loss and damage to delicate structures. The required chemistry and drying method depend on the process layer and the next manufacturing step."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "洗浄では汚染物を除去すると同時に、材料の減少や微細構造への損傷を抑える必要があります。薬液と乾燥方法は、処理中の層と次工程に応じて選ばれます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清洗除了去除污染物，也必須控制材料損失，避免損傷精細結構；實際藥液與乾燥方式會依所在製程層及下一道步驟調整。"
+          }
+        }
+      }
+    },
+    "deep_dive.deposition.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deposition Methods"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成膜方式（Deposition Methods）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沉積方法（Deposition Methods）"
+          }
+        }
+      }
+    },
+    "deep_dive.deposition.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Physical Vapor Deposition (PVD) is widely used for many metal films, while Chemical Vapor Deposition (CVD) forms films through chemical reactions of gaseous precursors. The selected method depends on material, geometry, and coverage requirements."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理気相成長（PVD）は多くの金属膜に用いられ、化学気相成長（CVD）は気体原料の化学反応で膜を形成します。材料、形状、被覆性の要件に応じて方式を選びます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理氣相沉積（PVD）常用於多種金屬薄膜；化學氣相沉積（CVD）則利用氣態前驅物的化學反應形成薄膜。實際方法會依材料、結構形狀與覆蓋需求選擇。"
+          }
+        }
+      }
+    },
+    "deep_dive.deposition.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atomic-Scale Control"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原子スケール制御（Atomic-Scale Control）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原子尺度控制（Atomic-Scale Control）"
+          }
+        }
+      }
+    },
+    "deep_dive.deposition.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atomic Layer Deposition (ALD) alternates self-limiting surface reactions to produce highly conformal films with precise thickness control, including on complex three-dimensional structures."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原子層堆積（ALD）は、自己停止性を持つ表面反応を交互に行い、複雑な三次元構造にも均一で膜厚制御性の高い膜を形成します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原子層沉積（ALD）交替進行具有自我限制特性的表面反應，可精密控制膜厚，並在複雜的三維結構上形成均勻覆膜。"
+          }
+        }
+      }
+    },
+    "deep_dive.lithography.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EUV Lithography"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EUVリソグラフィ（EUV Lithography）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EUV 微影（EUV Lithography）"
+          }
+        }
+      }
+    },
+    "deep_dive.lithography.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extreme Ultraviolet (EUV) lithography uses 13.5 nm light to print some of the most intricate layers in leading-edge chips. Other layers may still use Deep Ultraviolet (DUV) lithography."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "極端紫外線（EUV）リソグラフィは波長13.5 nmの光を使い、先端チップの特に微細な層を形成します。その他の層では深紫外線（DUV）リソグラフィも使われます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "極紫外光（EUV）微影使用波長 13.5 nm 的光，製作先進晶片中部分最精細的圖案；其他層仍可能使用深紫外光（DUV）微影。"
+          }
+        }
+      }
+    },
+    "deep_dive.lithography.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reticle and Projection Optics"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レチクルと投影光学系（Reticle and Projection Optics）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光罩與投影光學（Reticle and Projection Optics）"
+          }
+        }
+      }
+    },
+    "deep_dive.lithography.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A reticle carries the pattern for one layer. The lithography system projects and reduces that pattern through precision optics onto light-sensitive photoresist on the wafer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レチクル（reticle）には1層分のパターンが描かれています。露光装置は精密な投影光学系でパターンを縮小し、ウェハ上の感光性フォトレジストへ転写します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光罩（reticle）承載單一製程層的圖案；微影設備透過精密投影光學系統縮小圖案，再轉印至晶圓上的感光光阻。"
+          }
+        }
+      }
+    },
+    "deep_dive.etching.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dry and Wet Etching"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドライ・ウェットエッチング（Dry and Wet Etching）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乾式與濕式蝕刻（Dry and Wet Etching）"
+          }
+        }
+      }
+    },
+    "deep_dive.etching.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plasma-based dry etching can remove material directionally, producing nearly vertical sidewalls for small features. Wet etching uses liquid chemistry and may remove material more uniformly in multiple directions."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プラズマを用いるドライエッチングは材料を方向性よく除去でき、微細構造に垂直に近い側壁を形成します。ウェットエッチングは薬液を使い、複数方向へ比較的均一に材料を除去する場合があります。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電漿乾式蝕刻可沿特定方向移除材料，為微小結構形成接近垂直的側壁；濕式蝕刻使用液態藥液，材料可能往多個方向較均勻地被移除。"
+          }
+        }
+      }
+    },
+    "deep_dive.etching.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selectivity"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択比（Selectivity）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇比（Selectivity）"
+          }
+        }
+      }
+    },
+    "deep_dive.etching.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An etch process is tuned to remove the target film faster than the mask or underlying material. This selectivity helps preserve dimensions and protect layers that must remain."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エッチング条件は、マスクや下地材料よりも対象膜を速く除去するよう調整します。この選択比により寸法を維持し、残すべき層を保護します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝕刻製程會調整成讓目標薄膜的移除速度高於遮罩或下層材料；良好的選擇比可維持結構尺寸，並保護需要保留的材料層。"
+          }
+        }
+      }
+    },
+    "deep_dive.ion_implantation.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ion Acceleration"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イオン加速（Ion Acceleration）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離子加速（Ion Acceleration）"
+          }
+        }
+      }
+    },
+    "deep_dive.ion_implantation.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An ion implanter creates ions from a dopant source, selects the desired ion species, accelerates them, and directs the beam into exposed regions of the wafer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イオン注入装置はドーパント源からイオンを生成し、必要なイオン種を選別・加速して、ウェハ上のマスクされていない領域へ照射します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離子植入機會由摻雜源產生離子，選出需要的離子種類後加速，再將離子束導向晶圓上未被遮罩的區域。"
+          }
+        }
+      }
+    },
+    "deep_dive.ion_implantation.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose and Depth Control"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドーズ量と深さの制御（Dose and Depth Control）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "劑量與深度控制（Dose and Depth Control）"
+          }
+        }
+      }
+    },
+    "deep_dive.ion_implantation.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Implant energy primarily controls penetration depth, while ion dose controls how many dopant ions enter the wafer. Both are selected for the required device characteristics."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注入エネルギーは主に侵入深さを、イオンドーズ量はウェハへ入るドーパント数を制御します。どちらも必要なデバイス特性に合わせて設定します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "植入能量主要控制離子進入晶圓的深度，離子劑量則控制摻雜離子的數量；兩者會依元件所需的電氣特性設定。"
+          }
+        }
+      }
+    },
+    "deep_dive.diffusion.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopant Activation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドーパント活性化（Dopant Activation）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摻雜活化（Dopant Activation）"
+          }
+        }
+      }
+    },
+    "deep_dive.diffusion.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thermal processing gives dopant atoms enough energy to move through silicon and occupy electrically active lattice sites. Temperature and time determine how far the dopants diffuse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱処理によりドーパント原子がシリコン中を移動し、電気的に有効な格子位置へ入るためのエネルギーを与えます。拡散距離は温度と時間で決まります。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱處理提供摻雜原子足夠能量，使其在矽中移動並進入具有電性作用的晶格位置；溫度與時間會共同決定擴散深度。"
+          }
+        }
+      }
+    },
+    "deep_dive.diffusion.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annealing Implant Damage"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注入損傷のアニール（Annealing Implant Damage）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退火修復植入損傷（Annealing Implant Damage）"
+          }
+        }
+      }
+    },
+    "deep_dive.diffusion.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ion implantation disrupts the silicon crystal. Annealing allows atoms to rearrange, repairs much of that lattice damage, and activates implanted dopants."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イオン注入はシリコン結晶を乱します。アニール（annealing）によって原子を再配列させ、格子損傷の多くを修復するとともに、注入したドーパントを活性化します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離子植入會擾亂矽的晶體結構；退火（annealing）可讓原子重新排列，修復大部分晶格損傷，並活化植入的摻雜原子。"
+          }
+        }
+      }
+    },
+    "deep_dive.cmp.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chemical and Mechanical Removal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "化学・機械的除去（Chemical and Mechanical Removal）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "化學與機械移除（Chemical and Mechanical Removal）"
+          }
+        }
+      }
+    },
+    "deep_dive.cmp.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The slurry chemically modifies the surface while abrasives, pad motion, and pressure remove material mechanically. Process conditions are tuned for removal rate, uniformity, selectivity, and defect control."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スラリーが表面を化学的に変化させ、砥粒、研磨パッドの動き、圧力によって材料を機械的に除去します。除去速度、均一性、選択比、欠陥を考慮して条件を調整します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "研磨液會先以化學作用改變表面，再由磨粒、研磨墊運動與壓力進行機械移除；製程條件需兼顧移除速率、均勻性、選擇比與缺陷控制。"
+          }
+        }
+      }
+    },
+    "deep_dive.cmp.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planarization"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平坦化（Planarization）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平坦化（Planarization）"
+          }
+        }
+      }
+    },
+    "deep_dive.cmp.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CMP reduces topography left by previous layers so later lithography and deposition steps can start from a controlled, flatter surface."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CMPは前工程で生じた表面の凹凸を減らし、後続のリソグラフィや成膜を、より平坦で制御された面から始められるようにします。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CMP 會降低前面材料層留下的表面高低差，讓後續微影與沉積製程能從較平坦、可控制的表面開始。"
+          }
+        }
+      }
+    },
+    "deep_dive.cp_test.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probe Card and Tester"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プローブカードとテスタ（Probe Card and Tester）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "探針卡與測試機（Probe Card and Tester）"
+          }
+        }
+      }
+    },
+    "deep_dive.cp_test.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A probe card provides temporary electrical contact between the tester and pads on each die. The tester applies signals and measures responses without packaging the die first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プローブカードはテスタと各ダイのパッドを一時的に電気接続します。ダイをパッケージする前に信号を与え、応答を測定できます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "探針卡會在測試機與每顆晶粒的接點之間建立暫時性的電氣接觸，讓測試機在封裝前輸入訊號並量測反應。"
+          }
+        }
+      }
+    },
+    "deep_dive.cp_test.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wafer Map and Binning"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウェハマップと選別（Wafer Map and Binning）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶圓圖與分級（Wafer Map and Binning）"
+          }
+        }
+      }
+    },
+    "deep_dive.cp_test.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test results identify failing dies and may group working dies by measured characteristics. The wafer map guides later picking, sorting, and packaging."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試験結果で不良ダイを特定し、良品ダイを測定特性に応じて分類することもあります。ウェハマップは後のピックアップ、選別、パッケージングに利用されます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試結果會標示不合格晶粒，也可依量測特性將良品分級；晶圓圖會引導後續取晶、分類與封裝，只讓符合條件的晶粒進入下一階段。"
+          }
+        }
+      }
+    },
+    "deep_dive.dicing.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blade and Laser Dicing"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブレード・レーザーダイシング（Blade and Laser Dicing）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鋸片與雷射切割（Blade and Laser Dicing）"
+          }
+        }
+      }
+    },
+    "deep_dive.dicing.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In blade dicing, a high-speed diamond blade cuts along the dicing streets while water cools the blade and carries away debris. Laser-based methods separate dies without a rotating blade and use different process controls."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブレードダイシングでは、高速回転するダイヤモンドブレードでダイシングストリートを切り、水でブレードを冷却して切りくずを流します。レーザー方式は回転刃を使わず、異なる条件で分割します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鋸片切割會以高速旋轉的鑽石鋸片沿切割道加工，並用水冷卻鋸片、帶走碎屑；雷射切割不使用旋轉刀片，所需的製程控制也不同。"
+          }
+        }
+      }
+    },
+    "deep_dive.dicing.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicing Street and Kerf"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイシングストリートと切り幅（Dicing Street and Kerf）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切割道與切縫（Dicing Street and Kerf）"
+          }
+        }
+      }
+    },
+    "deep_dive.dicing.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The dicing street is reserved space between dies. Its width must accommodate alignment and the selected cutting process while using as little wafer area as practical."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイシングストリートはダイ間に確保した領域です。位置合わせ誤差と切断方式に必要な幅を確保しながら、ウェハ面積の損失をできるだけ抑えます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切割道是晶粒之間預留的空間；其寬度必須容納對位誤差與所選切割製程，同時盡量減少占用的晶圓面積。"
+          }
+        }
+      }
+    },
+    "deep_dive.die_attach.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach Materials"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイ接合材料（Attach Materials）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黏晶材料（Attach Materials）"
+          }
+        }
+      }
+    },
+    "deep_dive.die_attach.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die attach materials can include epoxy adhesives, solder, or eutectic systems. The choice depends on electrical, thermal, mechanical, and reliability requirements."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイ接合にはエポキシ接着剤、はんだ、共晶材料などを使用します。電気、熱、機械強度、信頼性の要件に応じて選択します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黏晶材料可包含環氧樹脂黏著劑、銲料或共晶接合材料；選擇時需考量電氣、散熱、機械強度與可靠度需求。"
+          }
+        }
+      }
+    },
+    "deep_dive.die_attach.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placement and Alignment"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実装位置合わせ（Placement and Alignment）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放置與對位（Placement and Alignment）"
+          }
+        }
+      }
+    },
+    "deep_dive.die_attach.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Machine-vision systems locate the die and package features before placement. Accurate alignment and controlled bond-line thickness support reliable later interconnection and heat transfer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像認識システムでダイとパッケージ側の位置を検出してから実装します。正確な位置合わせと接合層厚の管理は、後続接続と放熱の信頼性に重要です。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "機器視覺系統會在放置前辨識晶粒與封裝特徵；精準對位及受控的接合層厚度，有助於後續連接與散熱的可靠度。"
+          }
+        }
+      }
+    },
+    "deep_dive.wire_bond.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wire-Bonding Methods"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワイヤボンディング方式（Wire-Bonding Methods）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打線接合方式（Wire-Bonding Methods）"
+          }
+        }
+      }
+    },
+    "deep_dive.wire_bond.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thermosonic ball bonding combines force, ultrasonic energy, and heat. Other wire-bonding methods, such as ultrasonic wedge bonding, use different combinations of energy and tool geometry."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱圧着超音波ボールボンディング（thermosonic ball bonding）は、荷重、超音波、熱を組み合わせます。超音波ウェッジボンディングなどは、異なるエネルギー条件とツール形状を使います。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱音波球焊（thermosonic ball bonding）結合壓力、超音波能量與熱；超音波楔形接合等其他打線方式，則會使用不同的能量組合與工具形狀。"
+          }
+        }
+      }
+    },
+    "deep_dive.wire_bond.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wire Materials"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワイヤ材料（Wire Materials）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金屬線材料（Wire Materials）"
+          }
+        }
+      }
+    },
+    "deep_dive.wire_bond.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bond wires are commonly made of copper, gold, or aluminum. Their diameter and bonding method vary with package design, current requirements, cost, and reliability targets."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボンディングワイヤには銅、金、アルミニウムが一般的に使われます。線径と接合方式は、パッケージ設計、電流、コスト、信頼性要件によって異なります。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接合線常使用銅、金或鋁製作；線徑與接合方式會依封裝設計、電流需求、成本及可靠度目標而異。"
+          }
+        }
+      }
+    },
+    "deep_dive.molding.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer Molding"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トランスファーモールド（Transfer Molding）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉注模封（Transfer Molding）"
+          }
+        }
+      }
+    },
+    "deep_dive.molding.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In transfer molding, heated epoxy molding compound is forced into a mold cavity around the die and interconnects, then cured to form a protective encapsulation. Pressure and flow must be controlled to avoid damaging fine wires."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トランスファーモールドでは、加熱したエポキシモールドコンパウンドを金型内へ圧入し、ダイと内部接続を覆って硬化させます。細いワイヤを傷めないよう、圧力と流れを制御します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉注模封會將加熱後的環氧樹脂模封料壓入模穴，包覆晶粒與內部連接，再固化成保護層；壓力與流動必須妥善控制，以免損傷細金屬線。"
+          }
+        }
+      }
+    },
+    "deep_dive.molding.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Product Marking"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "製品マーキング（Product Marking）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "產品標記（Product Marking）"
+          }
+        }
+      }
+    },
+    "deep_dive.molding.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After encapsulation, laser marking can add identifiers such as product code, lot code, and traceability information to the package surface."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封止後、レーザーマーキングで製品コード、ロット番号、トレーサビリティ情報をパッケージ表面へ付加できます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模封完成後，可使用雷射標記在封裝表面加入產品代碼、批號與追溯資訊。"
+          }
+        }
+      }
+    },
+    "deep_dive.final_test.technical_title_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automated Electrical Test"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動電気試験（Automated Electrical Test）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動電性測試（Automated Electrical Test）"
+          }
+        }
+      }
+    },
+    "deep_dive.final_test.technical_body_1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automated Test Equipment (ATE) applies electrical test patterns and measures outputs to verify functionality and specified parameters such as voltage, current, timing, power, or operating frequency."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動試験装置（ATE）は電気テストパターンを与えて出力を測定し、機能と、電圧・電流・タイミング・消費電力・動作周波数などの規定値を確認します。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動測試設備（ATE）會輸入電性測試向量並量測輸出，確認功能及電壓、電流、時序、功耗或運作頻率等指定參數。"
+          }
+        }
+      }
+    },
+    "deep_dive.final_test.technical_title_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stress and Reliability Screening"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストレス・信頼性スクリーニング（Stress and Reliability Screening）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "壓力與可靠度篩選（Stress and Reliability Screening）"
+          }
+        }
+      }
+    },
+    "deep_dive.final_test.technical_body_2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some products undergo burn-in or other stress screening at elevated temperature or voltage to identify early-life failures. These screens are product- and manufacturer-specific rather than universal for every chip."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "製品によっては、高温・高電圧でバーンイン（burn-in）などのストレススクリーニングを行い、初期故障を見つけます。実施内容は製品やメーカーごとに異なり、すべてのチップに共通する工程ではありません。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分產品會在較高溫度或電壓下進行燒機（burn-in）或其他壓力篩選，以找出可能早期失效的元件；這類測試會依產品與製造商而定，並非每顆晶片都採用。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -5,6 +5,7 @@ struct EndingScreenView: View {
     let containerSize: CGSize
     let spacing: CGFloat
     let onBack: () -> Void
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let titleSize = UIFont.preferredFont(forTextStyle: .largeTitle).pointSize
@@ -25,7 +26,7 @@ struct EndingScreenView: View {
         let endingWaferSize = min(containerSize.width * 0.9, waferHeightBudget)
 
         VStack(spacing: 0) {
-            Text("Congratulations")
+            Text(L10n.string("ending.congratulations", locale: locale))
                 .font(.custom("Orbitron", size: titleSize))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.25), radius: 4)
@@ -40,7 +41,7 @@ struct EndingScreenView: View {
 
             Spacer().frame(height: effectiveSpacing)
 
-            Button("Back to Home") {
+            Button(L10n.string("button.back_home", locale: locale)) {
                 onBack()
             }
             .bold()

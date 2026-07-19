@@ -40,8 +40,8 @@ final class ProcessTutorialViewModel: ObservableObject {
     @Published var tutorialCompleted = false
     @Published var showStepIntroCard = false
     @Published var stepInteractionEnabled = true
-    @Published var stepIntroTitleOverride: String?
-    @Published var stepIntroBodyOverride: String?
+    @Published var stepIntroTitleOverrideKey: String?
+    @Published var stepIntroBodyOverrideKey: String?
 
     @Published var sprayActive = false
     @Published var dustOpacity = 1.0
@@ -85,7 +85,6 @@ final class ProcessTutorialViewModel: ObservableObject {
 
     @Published var cpProbePoints: [CPProbePoint] = []
     @Published var cpProbeContact: CGPoint?
-    @Published var cpResultText: String?
     @Published var cpResultPass: Bool?
     @Published var cpWaveProgress: Double = 0.0
 
@@ -484,7 +483,6 @@ final class ProcessTutorialViewModel: ObservableObject {
         let pass = Double.random(in: 0...1) < 0.5
         cpProbePoints[idx].pass = pass
         cpProbeContact = cpProbePoints[idx].point
-        cpResultText = pass ? "Pass" : "Fail"
         cpResultPass = pass
         cpWaveProgress = pass ? 1 : 0.55
         if cpProbePoints.allSatisfy(\.tested) {
@@ -597,8 +595,8 @@ final class ProcessTutorialViewModel: ObservableObject {
     func acknowledgeCurrentStepIntro() {
         showStepIntroCard = false
         stepInteractionEnabled = true
-        stepIntroTitleOverride = nil
-        stepIntroBodyOverride = nil
+        stepIntroTitleOverrideKey = nil
+        stepIntroBodyOverrideKey = nil
     }
 
     func restartTutorial() {
@@ -640,7 +638,6 @@ final class ProcessTutorialViewModel: ObservableObject {
 
         cpProbePoints = []
         cpProbeContact = nil
-        cpResultText = nil
         cpResultPass = nil
         cpWaveProgress = 0
         prepareDicingState()
@@ -662,8 +659,8 @@ final class ProcessTutorialViewModel: ObservableObject {
         finalTestTargets = []
         finalTestOverallProgress = 0
         finalTestActiveIndices.removeAll()
-        stepIntroTitleOverride = nil
-        stepIntroBodyOverride = nil
+        stepIntroTitleOverrideKey = nil
+        stepIntroBodyOverrideKey = nil
 
         prepareStepIntroIfNeeded()
     }
@@ -769,15 +766,15 @@ final class ProcessTutorialViewModel: ObservableObject {
     private func prepareStepIntroIfNeeded() {
         let isRoundTwoEntry = phase == .wafer && currentRound == 2 && currentStep == .wetClean
         if isRoundTwoEntry {
-            stepIntroTitleOverride = "Scale vs. Simulation"
-            stepIntroBodyOverride = "\"In a real semiconductor fab, achieving peak performance requires hundreds or even thousands of processing cycles, much like constructing a nanometer-scale skyscraper. In our simulation, we have condensed this immense engineering feat into two core rounds.\""
+            stepIntroTitleOverrideKey = "step_intro.scale.title"
+            stepIntroBodyOverrideKey = "step_intro.scale.body"
             showStepIntroCard = true
             stepInteractionEnabled = false
             return
         }
 
-        stepIntroTitleOverride = nil
-        stepIntroBodyOverride = nil
+        stepIntroTitleOverrideKey = nil
+        stepIntroBodyOverrideKey = nil
         let shouldShow = !(phase == .wafer && currentRound >= 2)
         showStepIntroCard = shouldShow
         stepInteractionEnabled = !shouldShow
@@ -879,7 +876,6 @@ final class ProcessTutorialViewModel: ObservableObject {
         switch step {
         case .cpTest:
             prepareCPTestPoints()
-            cpResultText = nil
             cpResultPass = nil
             cpWaveProgress = 0
             packagingFilmVisible = false

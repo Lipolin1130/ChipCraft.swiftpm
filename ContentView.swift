@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Binding var selectedLanguage: AppLanguage
+
     private let diffusionTicker = Timer.publish(every: TutorialTiming.tickInterval, on: .main, in: .common).autoconnect()
     private let endingVStackSpacing: CGFloat = 50
 
@@ -13,6 +15,7 @@ struct ContentView: View {
     @State private var showBlueprintPage = false
     @State private var stageIntro: StageIntro?
     @State private var stepDeepDive: ProcessStep?
+    @Environment(\.locale) private var locale
 
     var body: some View {
         GeometryReader { geo in
@@ -21,7 +24,7 @@ struct ContentView: View {
                 panelHeatOverlay
 
                 if showHome {
-                    HomeStartView {
+                    HomeStartView(selectedLanguage: $selectedLanguage) {
                         withAnimation(.easeInOut(duration: 0.35)) {
                             viewModel.restartTutorial()
                             showHome = false
@@ -191,7 +194,7 @@ struct ContentView: View {
     private var topStatus: some View {
         HStack {
             VStack(alignment: .leading, spacing: 5) {
-                Text(viewModel.phase.title)
+                Text(L10n.string(viewModel.phase.titleKey, locale: locale))
                     .font(.headline)
             }
         }
@@ -200,15 +203,15 @@ struct ContentView: View {
     private var instructionCard: some View {
         ZStack {
             VStack(alignment: .leading, spacing: 8) {
-                Text(viewModel.currentStep.title)
+                Text(L10n.string(viewModel.currentStep.titleKey, locale: locale))
                     .font(.title3.bold())
-                Text(viewModel.currentStep.description)
+                Text(L10n.string(viewModel.currentStep.descriptionKey, locale: locale))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
                 HStack {
                     Spacer()
-                    Button("More...") {
+                    Button(L10n.string("button.more", locale: locale)) {
                         withAnimation(.easeInOut(duration: 0.28)) {
                             stepDeepDive = viewModel.currentStep
                         }
@@ -257,10 +260,10 @@ struct ContentView: View {
             return min(1, Double(viewModel.completedSteps.count) / packagingSteps)
         }()
 
-        let stageProgresses: [(title: String, value: Double)] = [
-            ("Manufacturing", round1Progress),
-            ("Manufacturing", round2Progress),
-            ("Packaging", packagingProgress)
+        let stageProgresses: [(titleKey: String, value: Double)] = [
+            ("progress.manufacturing", round1Progress),
+            ("progress.manufacturing", round2Progress),
+            ("progress.packaging", packagingProgress)
         ]
         let activeStageIndex: Int = {
             if viewModel.phase == .packaging { return 2 }
@@ -284,7 +287,9 @@ struct ContentView: View {
                 
                 Spacer()
                 
-                Text("\(Int(done)) / \(Int(total))")
+                Text(
+                    "\(Int(done).formatted(.number.locale(locale))) / \(Int(total).formatted(.number.locale(locale)))"
+                )
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
@@ -294,7 +299,7 @@ struct ContentView: View {
                 Circle()
                     .fill(activeTone)
                     .frame(width: 8, height: 8)
-                Text(activeStage.title)
+                Text(L10n.string(activeStage.titleKey, locale: locale))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 96, alignment: .leading)
@@ -329,34 +334,7 @@ struct ContentView: View {
     }
 
     private var gestureHintText: String {
-        switch viewModel.currentStep {
-        case .wetClean:
-            return "Hold"
-        case .deposition:
-            return "Swipe Up"
-        case .lithography:
-            return "Hold"
-        case .etching:
-            return "Swipe"
-        case .ionImplantation:
-            return "Tap"
-        case .diffusion:
-            return "Pinch Out"
-        case .cmp:
-            return "Scrub"
-        case .cpTest:
-            return "Tap"
-        case .dicing:
-            return "Draw"
-        case .dieAttach:
-            return "Drag"
-        case .wireBond:
-            return "Tap"
-        case .molding:
-            return "Tap"
-        case .finalTest:
-            return "Hold"
-        }
+        L10n.string(viewModel.currentStep.shortGestureHintKey, locale: locale)
     }
 
     @ViewBuilder
@@ -447,9 +425,9 @@ struct ContentView: View {
                 }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("Give this chip a name")
+                Text(L10n.string("chip_name.title", locale: locale))
                     .font(.headline)
-                TextField("Enter Chip Model", text: $chipNameDraft)
+                TextField(L10n.string("chip_name.placeholder", locale: locale), text: $chipNameDraft)
                     .onChange(of: chipNameDraft) { newValue in
                         let uppercased = newValue.uppercased()
                         let limited = String(uppercased.prefix(ProcessTutorialViewModel.chipNameMaxLength))
@@ -462,7 +440,7 @@ struct ContentView: View {
 
                 HStack {
                     Spacer()
-                    Button("Confirm") {
+                    Button(L10n.string("button.confirm", locale: locale)) {
                         viewModel.submitChipName(chipNameDraft)
                     }
                     .buttonStyle(.borderedProminent)
@@ -482,21 +460,37 @@ struct ContentView: View {
                 .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 10) {
-                Text(viewModel.stepIntroTitleOverride ?? viewModel.currentStep.title)
+                Text(
+                    L10n.string(
+                        viewModel.stepIntroTitleOverrideKey ?? viewModel.currentStep.titleKey,
+                        locale: locale
+                    )
+                )
                     .font(.headline)
                     .foregroundStyle(.white)
-                Text(viewModel.stepIntroBodyOverride ?? viewModel.currentStep.description)
+                Text(
+                    L10n.string(
+                        viewModel.stepIntroBodyOverrideKey ?? viewModel.currentStep.descriptionKey,
+                        locale: locale
+                    )
+                )
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.92))
-                if viewModel.stepIntroTitleOverride == nil {
-                    Text("Gesture: \(viewModel.currentStep.gestureHint)")
+                if viewModel.stepIntroTitleOverrideKey == nil {
+                    Text(
+                        String(
+                            format: L10n.string("step_intro.gesture_format", locale: locale),
+                            locale: locale,
+                            L10n.string(viewModel.currentStep.gestureHintKey, locale: locale)
+                        )
+                    )
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.indigo)
                 }
 
                 HStack {
                     Spacer()
-                    Button("Understand") {
+                    Button(L10n.string("button.understand", locale: locale)) {
                         viewModel.acknowledgeCurrentStepIntro()
                     }
                     .buttonStyle(.borderedProminent)

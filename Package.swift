@@ -9,6 +9,7 @@ import AppleProductTypes
 
 let package = Package(
     name: "ChipCraft",
+    defaultLocalization: "en",
     platforms: [
         .iOS("16.0")
     ],

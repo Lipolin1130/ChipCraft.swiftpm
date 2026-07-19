@@ -3,12 +3,8 @@ import SwiftUI
 struct WaferStageView: View {
     @ObservedObject var viewModel: ProcessTutorialViewModel
     let size: CGFloat
-    private static let dateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_TW")
-        formatter.dateFormat = "yyyy.MM.dd"
-        return formatter
-    }()
+    @Environment(\.locale) private var locale
+
     private var etchProgress: CGFloat {
         min(CGFloat(viewModel.etchPoints.count) / 70.0, 1.0)
     }
@@ -355,7 +351,7 @@ struct WaferStageView: View {
         let uvColor = Color(red: 59.0 / 255.0, green: 32.0 / 255.0, blue: 141.0 / 255.0)
         return ZStack {
             if viewModel.currentStep == .lithography && viewModel.lithographyLightVisible {
-                Text("EUV Light")
+                Text(L10n.string("wafer.euv_light", locale: locale))
                     .font(.caption.bold())
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
@@ -399,21 +395,47 @@ struct WaferStageView: View {
             case .above: return .red
             }
         }()
-        let fahrenheit = Int((Double(viewModel.currentTemperature) * 9.0 / 5.0).rounded() + 32.0)
-        let minF = Int((Double(minC) * 9.0 / 5.0).rounded() + 32.0)
-        let maxF = Int((Double(maxC) * 9.0 / 5.0).rounded() + 32.0)
+        let usesCelsius = AppLanguage.language(for: locale.identifier) != .english
+        let displayTemperature = usesCelsius
+            ? viewModel.currentTemperature
+            : Int((Double(viewModel.currentTemperature) * 9.0 / 5.0).rounded() + 32.0)
+        let displayMinimum = usesCelsius
+            ? minC
+            : Int((Double(minC) * 9.0 / 5.0).rounded() + 32.0)
+        let displayMaximum = usesCelsius
+            ? maxC
+            : Int((Double(maxC) * 9.0 / 5.0).rounded() + 32.0)
 
         return VStack(alignment: .leading, spacing: 6) {
             Image(systemName: "thermometer.medium")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(tone)
-            Text("\(fahrenheit)\u{00B0}F")
+            Text(
+                String(
+                    format: L10n.string("thermometer.value_format", locale: locale),
+                    locale: locale,
+                    displayTemperature
+                )
+            )
                 .font(.system(.title3, design: .monospaced).weight(.bold))
                 .foregroundStyle(tone)
-            Text("Target: \(minF)~\(maxF)\u{00B0}F")
+            Text(
+                String(
+                    format: L10n.string("thermometer.target_format", locale: locale),
+                    locale: locale,
+                    displayMinimum,
+                    displayMaximum
+                )
+            )
                 .font(.caption2)
                 .foregroundStyle(tone.opacity(0.9))
-            Text("Progress: \(Int(viewModel.diffusionProgress * 100))%")
+            Text(
+                String(
+                    format: L10n.string("progress.percent_format", locale: locale),
+                    locale: locale,
+                    Int(viewModel.diffusionProgress * 100)
+                )
+            )
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             ProgressView(value: viewModel.diffusionProgress, total: 1)
@@ -483,9 +505,9 @@ struct WaferStageView: View {
                     .position(x: contact.x * size, y: (contact.y * size) - 32)
             }
 
-            if let result = viewModel.cpResultText {
+            if let pass = viewModel.cpResultPass {
                 VStack(spacing: 4) {
-                    Text(result)
+                    Text(L10n.string(pass ? "result.pass" : "result.fail", locale: locale))
                         .font(.caption.bold())
                         .foregroundStyle(resultTone)
                     RoundedRectangle(cornerRadius: 4)
@@ -769,7 +791,10 @@ struct WaferStageView: View {
     }
 
     private var currentDateText: String {
-        Self.dateFormatter.string(from: Date())
+        Date.now.formatted(
+            Date.FormatStyle(date: .numeric, time: .omitted)
+                .locale(locale)
+        )
     }
 
     private var finalTestLayer: some View {
@@ -795,7 +820,7 @@ struct WaferStageView: View {
                     .position(x: x, y: y)
                 }
             } else if !viewModel.tutorialCompleted {
-                Text("PASS")
+                Text(L10n.string("result.pass_uppercase", locale: locale))
                     .font(.custom("Orbitron", size: size * 0.14))
                     .fontWeight(.black)
                     .foregroundStyle(Color.green.opacity(0.95))
@@ -807,7 +832,11 @@ struct WaferStageView: View {
                     ProgressView(value: viewModel.finalTestOverallProgress, total: 1)
                         .tint(viewModel.finalTestQualified ? .green : .orange)
                         .frame(width: 120)
-                    Text("\(Int(viewModel.finalTestOverallProgress * 100))%")
+                    Text(
+                        viewModel.finalTestOverallProgress.formatted(
+                            .percent.precision(.fractionLength(0)).locale(locale)
+                        )
+                    )
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(viewModel.finalTestQualified ? .green : .orange)
                 }

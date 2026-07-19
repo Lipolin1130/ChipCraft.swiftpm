@@ -17,70 +17,51 @@ enum ProcessStep: Int, CaseIterable, Hashable {
     case molding
     case finalTest
 
-    var title: String {
+    var titleKey: String {
         switch self {
-        case .wetClean: return "1. Wet Clean"
-        case .deposition: return "2. Deposition"
-        case .lithography: return "3. Lithography"
-        case .etching: return "4. Etching"
-        case .ionImplantation: return "5. Ion Implantation"
-        case .diffusion: return "6. Diffusion"
-        case .cmp: return "7. CMP (Chemical-Mechanical Planarization)"
-        case .cpTest: return "1. CP Test (Chip Probing)"
-        case .dicing: return "2. Dicing"
-        case .dieAttach: return "3. Die Attach"
-        case .wireBond: return "4. Wire Bonding"
-        case .molding: return "5. Molding"
-        case .finalTest: return "6. Final Test"
+        case .wetClean: return "process.wet_clean.title"
+        case .deposition: return "process.deposition.title"
+        case .lithography: return "process.lithography.title"
+        case .etching: return "process.etching.title"
+        case .ionImplantation: return "process.ion_implantation.title"
+        case .diffusion: return "process.diffusion.title"
+        case .cmp: return "process.cmp.title"
+        case .cpTest: return "process.cp_test.title"
+        case .dicing: return "process.dicing.title"
+        case .dieAttach: return "process.die_attach.title"
+        case .wireBond: return "process.wire_bond.title"
+        case .molding: return "process.molding.title"
+        case .finalTest: return "process.final_test.title"
         }
     }
 
-    var description: String {
-        switch self {
-        case .wetClean:
-            return "Utilizes ultrapure water and specific chemical agents (such as hydrogen peroxide and ammonia) to remove dust particles, organic residues, and trace metals."
-        case .deposition:
-            return "Employs Physical Vapor Deposition (PVD) or Chemical Vapor Deposition (CVD) to grow or deposit an ultra-thin layer of conductive, semiconducting, or insulating material onto the wafer."
-        case .lithography:
-            return "Projects the designed mask circuitry onto a photoresist-coated wafer using light with an extremely short wavelength (such as EUV at 13.5nm)."
-        case .etching:
-            return "Categorized into dry etching (using plasma) and wet etching (using chemical solutions) to precisely remove areas not protected by the photoresist."
-        case .ionImplantation:
-            return "Ionizes dopant atoms (such as boron or phosphorus) and accelerates them using a high-voltage electric field, shooting them into the silicon lattice like bullets."
-        case .diffusion:
-            return "Occurs within high-temperature furnace tubes ranging from 1652°F to 2192°F, allowing implanted ions to move to their correct positions and bond with silicon atoms."
-        case .cmp:
-            return "Utilizes the chemical reaction of slurry combined with the mechanical friction of a polishing head to grind uneven surfaces flat."
-        case .cpTest:
-            return "Uses a probe card to contact the pads on each die to verify electrical functionality while still in wafer form."
-        case .dicing:
-            return "The wafer is mounted on dicing tape and separated into individual dies using a high-speed diamond saw or a laser."
-        case .dieAttach:
-            return "Each known good die is picked and placed onto a leadframe or substrate using an epoxy or eutectic bonding material."
-        case .wireBond:
-            return "Fine metal wires (gold, aluminum, or copper) are welded between the chip's bond pads and the package leads using ultrasonic energy and heat."
-        case .molding:
-            return "The assembly is encapsulated in an epoxy molding compound (EMC), followed by laser marking of product information."
-        case .finalTest:
-            return "Long-press 3 random wire-bond endpoints for 5 seconds each to complete final verification."
-        }
+    var descriptionKey: String {
+        "process.\(localizationID).description"
     }
 
-    var gestureHint: String {
+    var gestureHintKey: String {
+        "process.\(localizationID).gesture"
+    }
+
+    var shortGestureHintKey: String {
+        "process.\(localizationID).gesture_short"
+    }
+
+    var localizationID: String {
         switch self {
-        case .wetClean: return "Long Press + Move"
-        case .deposition: return "Swipe Up"
-        case .lithography: return "Long Press"
-        case .etching: return "Swipe"
-        case .ionImplantation: return "Multiple Taps"
-        case .diffusion: return "Pinch Out"
-        case .cmp: return "Scrub"
-        case .cpTest: return "Tap"
-        case .dicing: return "Draw Line"
-        case .dieAttach: return "Drag"
-        case .wireBond: return "Tap Pads"
-        case .molding: return "Tap"
-        case .finalTest: return "Long Press 3 Points"
+        case .wetClean: return "wet_clean"
+        case .deposition: return "deposition"
+        case .lithography: return "lithography"
+        case .etching: return "etching"
+        case .ionImplantation: return "ion_implantation"
+        case .diffusion: return "diffusion"
+        case .cmp: return "cmp"
+        case .cpTest: return "cp_test"
+        case .dicing: return "dicing"
+        case .dieAttach: return "die_attach"
+        case .wireBond: return "wire_bond"
+        case .molding: return "molding"
+        case .finalTest: return "final_test"
         }
     }
 }
@@ -89,10 +70,10 @@ enum TutorialPhase: Hashable {
     case wafer
     case packaging
 
-    var title: String {
+    var titleKey: String {
         switch self {
-        case .wafer: return "Manufacturing"
-        case .packaging: return "Packaging & Testing"
+        case .wafer: return "phase.manufacturing"
+        case .packaging: return "phase.packaging_testing"
         }
     }
 }
